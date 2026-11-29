@@ -1,25 +1,171 @@
 {
  "_ajuda": "Pistas do Mario Kart DS. src = pasta dentro de <origem>/<id>; obj = modelo da pista; sky = modelo do ceu (opcional). scale/start/env podem ser forcados aqui; vazio = automatico (tools/pistas/pack_obj.py).",
  "tracks": [
-  {"id":"airship-fortress","nome":"Airship Fortress","dir":"Airship_Fortress","obj":"airship_course/airship_course.obj","env":"night"},
-  {"id":"bowser-castle","nome":"Bowser Castle","dir":"Bowser_Castle","obj":"Bowser Castle/Bowser Castle.obj","sky":"Bowser Castle/Skybox.obj","env":"lava"},
-  {"id":"dk-pass","nome":"DK Pass","dir":"DK_Pass","obj":"DK Pass/DK Pass.obj","sky":"DK Pass/Skybox.obj","env":"snow"},
-  {"id":"desert-hills","nome":"Desert Hills","dir":"Desert_Hills","obj":"desert_course.obj","sky":"desert_course_V.obj","env":"desert"},
-  {"id":"figure-8-circuit","nome":"Figure-8 Circuit","dir":"Figure_Eight_Circuit","obj":"cross_course/cross_course.obj"},
-  {"id":"gba-peach-circuit","nome":"GBA Peach Circuit","dir":"GBA_Peach_Circuit","obj":"circuit/Circuit.obj","sky":"Sky/Sky.obj"},
-  {"id":"gba-sky-garden","nome":"GBA Sky Garden","dir":"GBA_Sky_Garden","obj":"old_sky_agb.obj"},
-  {"id":"gcn-baby-park","nome":"GCN Baby Park","dir":"GCN_Baby_Park","obj":"GCN Baby Park/old_baby_gc.obj"},
-  {"id":"gcn-luigi-circuit","nome":"GCN Luigi Circuit","dir":"GCN_Luigi_Circuit","obj":"GCN Luigi Circuit/old_luigi_gc.obj","sky":"GCN Luigi Circuit/old_luigi_gc_V.obj"},
-  {"id":"gcn-mushroom-bridge","nome":"GCN Mushroom Bridge","dir":"GCN_Mushroom_Bridge","obj":"Mushroom Bridge/course/Kinoko.obj","sky":"Mushroom Bridge/skybox/Skybox.obj"},
-  {"id":"luigis-mansion","nome":"Luigi's Mansion","dir":"Luigis_Mansion","obj":"Luigi's Mansion/Luigi's Mansion.obj","sky":"Luigi's Mansion/Skybox.obj","env":"night"},
-  {"id":"mario-circuit","nome":"Mario Circuit","dir":"Mario_Circuit","obj":"mario_course.obj","sky":"sky.obj"},
-  {"id":"n64-frappe-snowland","nome":"N64 Frappe Snowland","dir":"N64_Frappe_Snowland","obj":"N64 Frappe Snowland/old_frappe_64.obj","sky":"N64 Frappe Snowland/old_frappe_64_V.obj","env":"snow"},
-  {"id":"peach-gardens","nome":"Peach Gardens","dir":"Peach_Gardens","obj":"Peach Garden.obj"},
-  {"id":"rainbow-road","nome":"Rainbow Road","dir":"Rainbow_Road","obj":"Rainbow/course_model.obj","sky":"Rainbow/course_model_V.obj","env":"space"},
-  {"id":"snes-choco-island-2","nome":"SNES Choco Island 2","dir":"SNES_Choco_Island_2","obj":"old_choco_sfc/course_model.obj","sky":"old_choco_sfc_bg/course_model_v.obj"},
-  {"id":"snes-donut-plains-1","nome":"SNES Donut Plains 1","dir":"SNES_Donut_Plains_1","obj":"old_donut_sfc/old_donut_sfc.obj","sky":"old_donut_sfc_bg/old_donut_sfc_V.obj"},
-  {"id":"snes-koopa-beach-2","nome":"SNES Koopa Beach 2","dir":"SNES_Koopa_Beach_2","obj":"old_noko/old_noko_sfc.obj","sky":"old_noko_sfc_bg/old_noko_sfc_v.obj"},
-  {"id":"snes-mario-circuit-1","nome":"SNES Mario Circuit 1","dir":"SNES_Mario_Circuit_1","obj":"course_model.obj","sky":"course_model_V.obj"},
-  {"id":"shroom-ridge","nome":"Shroom Ridge","dir":"Shroom_Ridge","obj":"ridge_course/Ridge.obj","sky":"ridge_course/RidgeV.obj"}
+  {
+   "id": "airship-fortress",
+   "nome": "Airship Fortress",
+   "dir": "Airship_Fortress",
+   "obj": "airship_course/airship_course.obj",
+   "env": "night"
+  },
+  {
+   "id": "bowser-castle",
+   "nome": "Bowser Castle",
+   "dir": "Bowser_Castle",
+   "obj": "Bowser Castle/Bowser Castle.obj",
+   "sky": "Bowser Castle/Skybox.obj",
+   "env": "lava"
+  },
+  {
+   "id": "dk-pass",
+   "nome": "DK Pass",
+   "dir": "DK_Pass",
+   "obj": "DK Pass/DK Pass.obj",
+   "sky": "DK Pass/Skybox.obj",
+   "env": "snow"
+  },
+  {
+   "id": "desert-hills",
+   "nome": "Desert Hills",
+   "dir": "Desert_Hills",
+   "obj": "desert_course.obj",
+   "sky": "desert_course_V.obj",
+   "env": "desert"
+  },
+  {
+   "id": "figure-8-circuit",
+   "nome": "Figure-8 Circuit",
+   "dir": "Figure_Eight_Circuit",
+   "obj": "cross_course/cross_course.obj"
+  },
+  {
+   "id": "gba-peach-circuit",
+   "nome": "GBA Peach Circuit",
+   "dir": "GBA_Peach_Circuit",
+   "obj": "circuit/Circuit.obj",
+   "sky": "Sky/Sky.obj"
+  },
+  {
+   "id": "gba-sky-garden",
+   "nome": "GBA Sky Garden",
+   "dir": "GBA_Sky_Garden",
+   "obj": "old_sky_agb.obj"
+  },
+  {
+   "id": "gcn-baby-park",
+   "nome": "GCN Baby Park",
+   "dir": "GCN_Baby_Park",
+   "obj": "GCN Baby Park/old_baby_gc.obj"
+  },
+  {
+   "id": "gcn-luigi-circuit",
+   "nome": "GCN Luigi Circuit",
+   "dir": "GCN_Luigi_Circuit",
+   "obj": "GCN Luigi Circuit/old_luigi_gc.obj",
+   "sky": "GCN Luigi Circuit/old_luigi_gc_V.obj"
+  },
+  {
+   "id": "gcn-mushroom-bridge",
+   "nome": "GCN Mushroom Bridge",
+   "dir": "GCN_Mushroom_Bridge",
+   "obj": "Mushroom Bridge/course/Kinoko.obj",
+   "sky": "Mushroom Bridge/skybox/Skybox.obj"
+  },
+  {
+   "id": "luigis-mansion",
+   "nome": "Luigi's Mansion",
+   "dir": "Luigis_Mansion",
+   "obj": "Luigi's Mansion/Luigi's Mansion.obj",
+   "sky": "Luigi's Mansion/Skybox.obj",
+   "env": "night"
+  },
+  {
+   "id": "mario-circuit",
+   "nome": "Mario Circuit",
+   "dir": "Mario_Circuit",
+   "obj": "mario_course.obj",
+   "sky": "sky.obj"
+  },
+  {
+   "id": "n64-frappe-snowland",
+   "nome": "N64 Frappe Snowland",
+   "dir": "N64_Frappe_Snowland",
+   "obj": "N64 Frappe Snowland/old_frappe_64.obj",
+   "sky": "N64 Frappe Snowland/old_frappe_64_V.obj",
+   "env": "snow"
+  },
+  {
+   "id": "peach-gardens",
+   "nome": "Peach Gardens",
+   "dir": "Peach_Gardens",
+   "obj": "Peach Garden.obj"
+  },
+  {
+   "id": "rainbow-road",
+   "nome": "Rainbow Road",
+   "dir": "Rainbow_Road",
+   "obj": "Rainbow/course_model.obj",
+   "sky": "Rainbow/course_model_V.obj",
+   "env": "space"
+  },
+  {
+   "id": "snes-choco-island-2",
+   "nome": "SNES Choco Island 2",
+   "dir": "SNES_Choco_Island_2",
+   "obj": "old_choco_sfc/course_model.obj",
+   "sky": "old_choco_sfc_bg/course_model_v.obj"
+  },
+  {
+   "id": "snes-donut-plains-1",
+   "nome": "SNES Donut Plains 1",
+   "dir": "SNES_Donut_Plains_1",
+   "obj": "old_donut_sfc/old_donut_sfc.obj",
+   "sky": "old_donut_sfc_bg/old_donut_sfc_V.obj"
+  },
+  {
+   "id": "snes-koopa-beach-2",
+   "nome": "SNES Koopa Beach 2",
+   "dir": "SNES_Koopa_Beach_2",
+   "obj": "old_noko/old_noko_sfc.obj",
+   "sky": "old_noko_sfc_bg/old_noko_sfc_v.obj"
+  },
+  {
+   "id": "snes-mario-circuit-1",
+   "nome": "SNES Mario Circuit 1",
+   "dir": "SNES_Mario_Circuit_1",
+   "obj": "course_model.obj",
+   "sky": "course_model_V.obj"
+  },
+  {
+   "id": "shroom-ridge",
+   "nome": "Shroom Ridge",
+   "dir": "Shroom_Ridge",
+   "obj": "ridge_course/Ridge.obj",
+   "sky": "ridge_course/RidgeV.obj"
+  },
+  {
+   "id": "yoshi-falls",
+   "nome": "Yoshi Falls",
+   "dir": "Yoshi_Falls",
+   "obj": "bank_course/bank_course.obj",
+   "sky": "bank_course/course_model_V.obj",
+   "env": "snow"
+  },
+  {
+   "id": "wario-stadium",
+   "nome": "Wario Stadium",
+   "dir": "Wario_Stadium",
+   "obj": "Wario Stadium/Wario Stadium.obj",
+   "sky": "Wario Stadium/Wario Stadium V.obj",
+   "env": "desert"
+  },
+  {
+   "id": "waluigi-pinball",
+   "nome": "Waluigi Pinball",
+   "dir": "Waluigi_Pinball",
+   "obj": "Waluigi_Pinball/Waluigi_Pinball.obj",
+   "sky": "Waluigi_Pinball/Waluigi_PinballV.obj",
+   "env": "night"
+  }
  ]
 }

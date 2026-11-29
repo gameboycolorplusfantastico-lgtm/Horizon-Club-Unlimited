@@ -17,3 +17,4 @@ largada na linha de largada (material "start"/heurística); colisão por materia
   Corrigido: render.js loadCity (order antes das texturas), spawn em cruzamento (figure-8/airship) e agua rasa (koopa). Respingos de agua (main.js). Testes: tools/pw_pistas.js, pw_diag.js, pw_grid.js.
   Pendente (refino): ajustar luz/neblina por pista (airship muito azul), Koopa Beach largada lenta, boost pads sem teste visual, heading do spawn em pistas sem linha de largada (figure-8).
   Reempacotar: python3 tools/pistas/pack_obj.py /home/claude/mk [ids] ; depois python3 tools/build.py
+[6b] +3 pistas (Yoshi Falls, Wario Stadium, Waluigi Pinball) em tracks.json/assets/tracks; waterY = nivel mais baixo de agua. Total 23.

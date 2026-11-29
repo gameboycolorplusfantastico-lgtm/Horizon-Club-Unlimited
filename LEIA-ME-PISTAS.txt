@@ -1,5 +1,5 @@
 PISTAS (Mario Kart DS) - Horizon Club Unlimited
-- 20 pistas em assets/tracks/<id>/ (track.json, track.wasm, tex/, minimap.png). Escolha: tela inicial > Corrida > Mapa (cada toque troca), ou Pausa > aba Pistas.
+- 23 pistas em assets/tracks/<id>/ (track.json, track.wasm, tex/, minimap.png). Escolha: tela inicial > Corrida > Mapa (cada toque troca), ou Pausa > aba Pistas.
 - Escala, largada, minimapa, superficies (asfalto/grama/terra/gelo/boost/agua) e ceu sao gerados por tools/pistas/pack_obj.py (precisa dos OBJ originais).
 - Cair da pista, afundar na agua ou sair do mapa = volta ao ultimo ponto seguro.
 - Notas para continuar: PROGRESSO.md (item [6]).

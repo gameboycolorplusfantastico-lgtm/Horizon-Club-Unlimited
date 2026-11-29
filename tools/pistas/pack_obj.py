@@ -183,7 +183,7 @@ def pack(track, src_root, outdir):
     # limites e agua
     Pall = np.concatenate([np.array(r) for r in roadtris]) if roadtris else np.zeros((1, 3))
     gmin = float(Pall[:, 1].min()); bb = np.array([p['bb'] for p in prims if p['c'] != 'Sky']); bmin = bb[:, :3].min(0); bmax = bb[:, 3:].max(0)
-    waterY = float(np.median(wy)) if wy else None
+    waterY = float(np.min(wy)) if wy else None
     if waterY is not None and gmin > waterY - 0.6 and float(np.percentile(Pall[:, 1], 30)) < waterY + 0.6: waterY -= 0.5  # agua rasa no nivel da pista: afunda um pouco p/ nao virar piscina
     # largada
     spawn = None
