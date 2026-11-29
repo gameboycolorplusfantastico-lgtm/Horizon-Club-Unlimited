@@ -1,0 +1,19 @@
+# Progresso (sessão com Nike) — pasta de trabalho: /home/claude/hcu (cópia do repo)
+Pedidos: [1] scale +30% (x1.3/1.2) FEITO em cars.json | [2] menu in-game estilo Forza Horizon 2 | [3] física: mola/amortecedor, presets off-road | [4] NPCs/rotas/postes | [5] minimapa/radar melhor.
+Build: python3 tools/build.py ; entregar zip + (opcional) publicar.
+[3] FÍSICA FEITA (SUSP em core.js, susp em cars.json, tools/test_susp.js 0 falhas). Próximo: [4] NPCs/postes, [5] minimapa, [2] menu.
+[4] FEITO: tools/auditar_mundo.js, corrigir_postes.js (props.json corrigido), corrigir_trafego.js (y das faixas), traffic.js cola NPC no chão (Traffic.world). Pendente: [5] minimapa/radar, [2] menu in-game, build.py, zip, teste playwright.
+[5] minimapa reescrito (main.js drawMinimap); falta teste visual
+[2] menu pausa FH2 criado (src/mods/pause_fh.js/.css + template p-pause); index.html compilado. Falta: teste visual playwright (tools/pw_pausa.js), zip, entrega.
+TUDO FEITO; zip entregue. Próximos possíveis: faixas com parede (89), checagem visual dos postes.
+
+## [6] CIRCUITOS MARIO KART DS (pedido em 2026-11-28)
+Zips extraídos em /home/claude/mk/<Pista>/ (OBJ+MTL+PNG; *_V.obj = versão visual, sem _V = outra; *_bg/Skybox = céu). 19-20 pistas.
+Plano: tools/pack_obj.py (OBJ -> assets/tracks/<id>/track.json+track.wasm+tex, mesmo formato do city) ; escala automática pela largura da pista (~12 m);
+largada na linha de largada (material "start"/heurística); colisão por material (água/lava/parede/grama); seletor "Pistas" no hub/pausa; efeitos de água; teste node + playwright.
+[6] feito: tools/pistas/{objlib.py,preview.py,tracks.json}. Falta: pack_obj.py (empacotar), engine (loadTrack, surf gelo/boost, waterY, sky mesh, env), UI hub/pausa, testes.
+[6] pack_obj.py OK: 20 pistas em assets/tracks/ (minimapas conferidos, escala/largada auto). Falta engine: core.js (Track cat, surf 4 gelo/5 boost, WATER_Y dinamico), render.js (Sky mesh, water flag), main.js setMap(id), UI (aba Pistas na pausa + tile Mapa no hub), build+teste.
+[6] CONCLUIDO (2026-11-29): engine+UI+testes das 20 pistas. Tile "Mapa" no hub (cicla) e aba "Pistas" na pausa; build.py nao pre-carrega assets/tracks (baixa sob demanda).
+  Corrigido: render.js loadCity (order antes das texturas), spawn em cruzamento (figure-8/airship) e agua rasa (koopa). Respingos de agua (main.js). Testes: tools/pw_pistas.js, pw_diag.js, pw_grid.js.
+  Pendente (refino): ajustar luz/neblina por pista (airship muito azul), Koopa Beach largada lenta, boost pads sem teste visual, heading do spawn em pistas sem linha de largada (figure-8).
+  Reempacotar: python3 tools/pistas/pack_obj.py /home/claude/mk [ids] ; depois python3 tools/build.py

@@ -30,6 +30,13 @@ body.pad-ui .pz-key:first-child::before { content: 'LB'; } body.pad-ui .pz-key:l
 .pz-tile:hover, body.navmode #menu .pz-tile:focus, #menu .pz-tile:focus-visible { background: var(--fy, #ffe21a); color: #0b0b0b; transform: scale(1.035); z-index: 2; outline: 3px solid #fff; outline-offset: 0; box-shadow: 0 0 0 6px rgba(255,226,26,.5), 0 12px 34px rgba(0,0,0,.5); }
 .pz-tile:hover small, body.navmode #menu .pz-tile:focus small { color: rgba(0,0,0,.7); }
 .pz-tile:active { transform: scale(.985); }
+/* pistas */
+.pz-maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 22vw, 230px), 1fr)); gap: 8px; }
+.pz-map { appearance: none; border: 0; border-top: 4px solid rgba(255,255,255,.4); background: rgba(14,22,34,.92); color: #fff; text-align: left; padding: 0 0 8px; cursor: pointer; display: grid; font-family: var(--display); overflow: hidden; transition: transform .1s ease; }
+.pz-map.on { border-top-color: var(--fy, #ffe21a); background: rgba(255,226,26,.16); } .pz-map.busy { opacity: .5; }
+.pz-th { height: clamp(70px, 14vmin, 120px); background: #0b1626 center / cover no-repeat; display: block; margin-bottom: 6px; }
+.pz-map b { font: 800 italic clamp(13px, 2.1vmin, 17px) var(--display); text-transform: uppercase; padding: 0 10px; } .pz-map small { font: 500 11.5px var(--body); color: rgba(255,255,255,.65); padding: 0 10px; }
+.pz-map:hover, body.navmode #menu .pz-map:focus, #menu .pz-map:focus-visible { background: var(--fy, #ffe21a); color: #0b0b0b; outline: 3px solid #fff; transform: scale(1.03); z-index: 2; } .pz-map:hover small, body.navmode #menu .pz-map:focus small { color: rgba(0,0,0,.7); }
 /* carro / opcoes / controles */
 .pz-carinfo { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-bottom: 12px; }
 .pz-stat { background: rgba(12,18,28,.82); border-left: 4px solid var(--fy, #ffe21a); padding: 9px 12px; }

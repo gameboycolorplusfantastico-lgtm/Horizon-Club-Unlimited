@@ -89,5 +89,5 @@ const BigMap = (() => {
   }
   const boot = () => { build(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-  return { show, get open() { return shown; } };
+  return { show, reset() { img = null; loaded = false; }, get open() { return shown; } };
 })();

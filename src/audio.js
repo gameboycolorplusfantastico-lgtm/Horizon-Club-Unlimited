@@ -183,7 +183,7 @@ const Sound = {
     const hb = car.hb || 0; if (!paused && hb > 0.5 && this.prevHb <= 0.5 && (car.speed || 0) > 3) this.play('handbrake', Math.min(1, 0.4 + (car.speed || 0) / 30), 0.95 + Math.random() * 0.1); this.prevHb = hb;
     const wet = (car.inWater || 0) > 1.0; if (!paused && wet && !this.wasWater) this.play('engine-stall', 0.9, 1); this.wasWater = wet;
     // cascalho: rodas na grama/terra
-    let off = 0; if (car.wheels && !paused) { for (const w of car.wheels) if (w.ground && w.surf >= 2) off += w.surf === 3 ? 1 : 0.6; off /= 4; }
+    let off = 0; if (car.wheels && !paused) { for (const w of car.wheels) if (w.ground && (w.surf === 2 || w.surf === 3)) off += w.surf === 3 ? 1 : 0.6; off /= 4; }
     this.gravel.g.gain.setTargetAtTime(paused ? 0 : Math.min(0.7, off * Math.min(1, (car.speed || 0) / 14) * 0.8), t, 0.1);
     if (this.gravel.src) this.gravel.src.playbackRate.setTargetAtTime(0.8 + Math.min(1, (car.speed || 0) / 40) * 0.5, t, 0.2);
     const rpm = car.rpm, thr = car.throttle, f0 = rpm / 60 * (car.cyl || 6) / 2; const load = 0.35 + 0.65 * thr;

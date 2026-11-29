@@ -132,8 +132,10 @@ class World {
 
 // ===================== VEÍCULO =====================
 // Eixos locais: +X esquerda, +Y cima, +Z frente (iguais ao modelo do carro).
-const WATER_Y = 0; // nivel do mar (y do jogo)
-const SURF_GRIP = [1.0, 1.0, 0.62, 0.72]; // 0 outro, 1 asfalto, 2 grama, 3 terra/areia/rocha
+let WATER_Y = 0; // nivel da agua (y do jogo); pistas definem o proprio (ou -1e5 = sem agua)
+function setWaterY(y) { WATER_Y = y; }
+function getWaterY() { return WATER_Y; }
+const SURF_GRIP = [1.0, 1.0, 0.62, 0.72, 0.36, 1.0]; // 0 outro, 1 asfalto, 2 grama, 3 terra/areia/rocha, 4 gelo/neve, 5 turbo (faixa de aceleracao)
 const GEARS = [0, 3.55, 2.30, 1.66, 1.28, 1.00, 0.80], FINAL = 3.46, REV = 3.4;
 // Escala do carro em relação ao modelo original (4,49 m). 1 = tamanho original. Tudo (render, rodas, colisão, câmera) deriva deste valor.
 const CAR_SCALE = 1.3;
@@ -319,7 +321,7 @@ class Vehicle {
       fwx -= nx * dn; fwy -= ny * dn; fwz -= nz * dn; const fl = Math.hypot(fwx, fwy, fwz) || 1; fwx /= fl; fwy /= fl; fwz /= fl;
       const lx = ny * fwz - nz * fwy, ly = nz * fwx - nx * fwz, lz = nx * fwy - ny * fwx; // esquerda = n x f
       const vlong = vcx * fwx + vcy * fwy + vcz * fwz, vlat = vcx * lx + vcy * ly + vcz * lz;
-      const grip = P.mu * SURF_GRIP[wh.surf] * (wh.surf >= 2 ? P.offroad : 1) * (wh.py < WATER_Y + 0.03 ? (wh.py < WATER_Y - 0.25 ? 0.05 : 0.3) : 1); // pneu na agua: quase sem aderencia
+      const grip = P.mu * SURF_GRIP[wh.surf] * (wh.surf === 2 || wh.surf === 3 ? P.offroad : 1) * (wh.py < WATER_Y + 0.03 ? (wh.py < WATER_Y - 0.25 ? 0.05 : 0.3) : 1); // pneu na agua: quase sem aderencia
       // freios / freio de mão (ABS limita o torque ao que o pneu aguenta)
       let Tb = 0; const isRear = !wh.steer;
       const brkBias = isRear ? 0.4 : 0.6;
@@ -332,7 +334,7 @@ class Vehicle {
       const vref = Math.max(Math.abs(vlong), 2.8);
       let sx = wh.om * P.wr - vlong, sy = -vlat;
       const sigx = sx / vref, sigy = sy / vref * 0.92;
-      let sig = Math.hypot(sigx, sigy); const B = P.B * (wh.surf >= 2 ? 0.8 : 1), C = P.C;
+      let sig = Math.hypot(sigx, sigy); const B = P.B * (wh.surf === 2 || wh.surf === 3 ? 0.8 : wh.surf === 4 ? 0.7 : 1), C = P.C;
       const f = Math.sin(C * Math.atan(B * sig));
       const fm = grip * sf * f; let Fl = 0, Ft = 0, cth2 = 1;
       if (sig > 1e-6) { Fl = fm * sigx / sig; Ft = fm * sigy / sig; cth2 = sigx * sigx / (sig * sig); }
@@ -353,6 +355,9 @@ class Vehicle {
       Fx += Fnx; Fy += Fny; Fz += Fnz;
       Tx += ry * Fnz - rz * Fny; Ty += rz * Fnx - rx * Fnz; Tz += rx * Fny - ry * Fnx;
     }
+    // ---- faixa de turbo (surf 5): empurra para a frente; dura um pouco depois de sair da faixa ----
+    { let onB = false; for (const wh of W) if (wh.ground && wh.surf === 5) onB = true; this.boostT = onB ? 0.7 : Math.max(0, (this.boostT || 0) - dt);
+      if (this.boostT > 0 && fwdSpeed < 62) { const f = P.mass * 22 * Math.min(1, this.boostT / 0.3); const hl = Math.hypot(R[2], R[8]) || 1; Fx += R[2] / hl * f; Fz += R[8] / hl * f; } }
     // ---- aerodinâmica ----
     const dragK = 0.5 * 1.2 * P.cdA * spd; Fx -= dragK * v[0]; Fy -= dragK * v[1]; Fz -= dragK * v[2];
     const down = 0.5 * 1.2 * P.clA * spd * spd; Fx -= ux * down; Fy -= uy * down; Fz -= uz * down;
@@ -400,7 +405,7 @@ class Vehicle {
     this.maxSlip = maxSlip;
     const up = R[4]; this.flipT = up < 0.25 && spd < 6 ? this.flipT + dt : 0;
     if (!isFinite(p[0] + p[1] + p[2] + v[0] + v[1] + v[2])) this.respawn(true);
-    if (grounded >= 3 && up > 0.85 && spd > 1 && p[1] > 0.6 && W[0].surf !== 2) { this.safeT += dt; if (this.safeT > 0.6) { this.safe = { x: p[0], y: p[1], z: p[2], yaw: this.yaw }; this.safeT = 0; } }
+    if (grounded >= 3 && up > 0.85 && spd > 1 && p[1] > WATER_Y + 0.6 && W[0].surf !== 2) { this.safeT += dt; if (this.safeT > 0.6) { this.safe = { x: p[0], y: p[1], z: p[2], yaw: this.yaw }; this.safeT = 0; } }
   }
 
   // o contato de roda cn[b..] (normal para fora do obstáculo) é um degrau baixo com topo plano? (calçada, lombada, etc.)
@@ -474,7 +479,7 @@ class Vehicle {
 }
 
 // ===== decodifica o mapa empacotado em triângulos de colisão =====
-const COLLIDE_CATS = { Street: 1, Buildings: 1, Opaque: 1, Misc: 1 };
+const COLLIDE_CATS = { Street: 1, Buildings: 1, Opaque: 1, Misc: 1, Track: 1 };
 function surfFromUV(u, v) {
   const cx = ((Math.floor(u * 4) % 4) + 4) % 4, cy = ((Math.floor(v * 4) % 4) + 4) % 4;
   // células da textura de rua (grade 4x4): (1,2) e (3,0) = rua; (1,3) = asfalto de cruzamento (faixa STOP + faixa de pedestres)
@@ -498,6 +503,8 @@ function buildCollision(man, buf, props) {
         V[o] = bb[0] + pos[vi * 4] * sx; V[o + 1] = bb[1] + pos[vi * 4 + 1] * sy; V[o + 2] = bb[2] + pos[vi * 4 + 2] * sz;
         if (uv) { su += ub[0] + uv[vi * 2] / 65535 * (ub[2] - ub[0]); sv += ub[1] + uv[vi * 2 + 1] / 65535 * (ub[3] - ub[1]); }
       }
+      if (pr.s !== undefined) { const o9 = t * 9, ax = V[o9 + 3] - V[o9], ay = V[o9 + 4] - V[o9 + 1], az = V[o9 + 5] - V[o9 + 2], bx = V[o9 + 6] - V[o9], by = V[o9 + 7] - V[o9 + 1], bz = V[o9 + 8] - V[o9 + 2];
+        const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, nl = Math.hypot(nx, ny, nz) || 1; surf[t] = ny / nl > 0.6 ? pr.s : 0; t++; continue; } // pista: chao conforme o material, parede = 0
       surf[t] = uv ? surfFromUV(su / 3, sv / 3) : 0; t++;
     }
   }
@@ -512,4 +519,4 @@ function buildCollision(man, buf, props) {
   }
   return { V, surf };
 }
-if (typeof module !== 'undefined') module.exports = { buildCollision, World, Vehicle, clamp, lerp, PI, TAU, SURF_GRIP, GEARS };
+if (typeof module !== 'undefined') module.exports = { buildCollision, World, Vehicle, clamp, lerp, PI, TAU, SURF_GRIP, GEARS, setWaterY, getWaterY };

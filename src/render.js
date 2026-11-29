@@ -235,14 +235,15 @@ class Renderer {
     pr.gl = pr.it === 2 ? this.gl.UNSIGNED_SHORT : this.gl.UNSIGNED_INT;
   }
   async loadCity(man, buf, texScale, onProg) {
-    this.city = man; this.cityVbo = this.uploadBin(buf); const nT = man.mats.length * 2 + 0; let done = 0;
+    this.cityVbo = this.uploadBin(buf); const nT = man.mats.length * 2 + 0; let done = 0;
     for (const pr of man.prims) this.prepPrim(this.cityVbo, pr);
+    // agrupa primitivas por material, ordem de desenho: opaco, máscara, blend
+    man.groups = man.mats.map(() => []); man.skyPrims = []; for (const pr of man.prims) { if (pr.c === 'Sky') man.skyPrims.push(pr); else man.groups[pr.m].push(pr); }
+    man.order = man.mats.map((m, i) => i).sort((a, b) => ({ opaque: 0, mask: 1, blend: 2 })[man.mats[a].mode] - ({ opaque: 0, mask: 1, blend: 2 })[man.mats[b].mode]);
     for (const m of man.mats) {
       m.glTex = await this.loadTex('assets/' + m.tex, true, texScale); if (m.ao) m.glAo = await this.loadTex('assets/' + m.ao, false, texScale); onProg && onProg(++done / man.mats.length);
     }
-    // agrupa primitivas por material, ordem de desenho: opaco, máscara, blend
-    man.groups = man.mats.map(() => []); for (const pr of man.prims) man.groups[pr.m].push(pr);
-    man.order = man.mats.map((m, i) => i).sort((a, b) => ({ opaque: 0, mask: 1, blend: 2 })[man.mats[a].mode] - ({ opaque: 0, mask: 1, blend: 2 })[man.mats[b].mode]);
+    this.city = man;
   }
 
   // ---- trafego de NPCs (assets/npc/npc.json): modelos simples (carroceria + rodas que giram em X), desenhados com o programa do carro ----
@@ -434,8 +435,8 @@ class Renderer {
     // céu
     let s = this.progs.sky; if (!F.studio) { gl.useProgram(s.p); this.setEnv(s); gl.uniform3fv(s.u_right, cam.right); gl.uniform3fv(s.u_up, cam.up); gl.uniform3fv(s.u_fwd, cam.fwd);
     gl.uniform1f(s.u_tanH, Math.tan(cam.fov / 2)); gl.uniform1f(s.u_asp, aspect); gl.depthMask(false); gl.bindVertexArray(this.emptyVao); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthMask(true); }
-    // cidade
-    if (this.city && !F.studio) { this.drawSea(); this.drawCity(false); }
+    // cidade / pista (a pista tem ceu proprio: malha que acompanha a camera)
+    if (this.city && !F.studio) { this.drawTrackSky(); this.drawSea(); this.drawCity(false); }
     // sombra
     if (this.props && !F.studio) this.drawProps();
     if (F.car && !F.studio) this.drawShadow(F.car);
@@ -481,6 +482,14 @@ class Renderer {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, mt.glTex); gl.disable(gl.BLEND); gl.depthMask(true); gl.disable(gl.CULL_FACE);
     gl.bindVertexArray(null); gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
+  drawTrackSky() {
+    const man = this.city, sp = man && man.skyPrims; if (!sp || !sp.length) return; const gl = this.gl, p = this.progs.world, cp = this.camPos, K = 1600;
+    gl.useProgram(p.p); this.setEnv(p); gl.uniform1f(p.u_fogD, 0); gl.uniformMatrix4fv(p.u_vp, false, this.vp);
+    const m = this.skyM || (this.skyM = new Float32Array(16)); m[0] = m[5] = m[10] = K; m[15] = 1; m[12] = cp[0]; m[13] = cp[1]; m[14] = cp[2]; gl.uniformMatrix4fv(p.u_model, false, m);
+    gl.uniform1f(p.u_time, this.time); gl.uniform1f(p.u_aoStr, 0); gl.uniform1f(p.u_hasAo, 0); gl.uniform1f(p.u_water, 0); gl.uniform1i(p.u_tex, 0); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
+    for (const pr of sp) { const mt = man.mats[pr.m]; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, mt.glTex); gl.uniform1f(p.u_alphaTest, mt.mode === 'mask' ? 0.5 : 0); this.drawPrim(p, pr); }
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+  }
   drawCity(blendPass) {
     const gl = this.gl, p = this.progs.world, man = this.city, cp = this.camPos, dd = this.drawDist; gl.useProgram(p.p); this.setEnv(p);
     gl.uniformMatrix4fv(p.u_vp, false, this.vp); gl.uniformMatrix4fv(p.u_model, false, this.ident); gl.uniform1f(p.u_time, this.time); gl.uniform1f(p.u_aoStr, this.opt.ao === false ? 0 : 0.9);
@@ -489,7 +498,7 @@ class Renderer {
       const m = man.mats[mi]; if ((m.mode === 'blend') !== blendPass) continue;
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, m.glTex);
       const hasAo = m.glAo && this.opt.ao !== false; gl.uniform1f(p.u_hasAo, hasAo ? 1 : 0); if (hasAo) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, m.glAo); }
-      gl.uniform1f(p.u_alphaTest, m.mode === 'mask' ? 0.5 : 0); gl.uniform1f(p.u_water, m.name === 'sea' ? 1 : 0);
+      gl.uniform1f(p.u_alphaTest, m.mode === 'mask' ? 0.5 : 0); gl.uniform1f(p.u_water, m.name === 'sea' || m.water ? 1 : 0);
       if (m.mode === 'blend') { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -1); } else { gl.disable(gl.BLEND); gl.depthMask(true); gl.disable(gl.POLYGON_OFFSET_FILL); }
       for (const pr of man.groups[mi]) {
         const dx = pr.cx - cp[0], dy = pr.cy - cp[1], dz = pr.cz - cp[2], d = Math.sqrt(dx * dx + dy * dy + dz * dz);

@@ -17,7 +17,7 @@ fl = []
 for dp, dn, fn in os.walk(root + '/assets'):
     for f in sorted(fn):
         p = os.path.join(dp, f); rel = os.path.relpath(p, root).replace(os.sep, '/')
-        if rel.startswith('assets/radio/') or rel == 'assets/manifest.json' or f.endswith(('.md', '.txt')): continue
+        if rel.startswith('assets/radio/') or rel.startswith('assets/tracks/') or rel == 'assets/manifest.json' or f.endswith(('.md', '.txt')): continue
         fl.append([rel, os.path.getsize(p)])
 fl.sort()
 ver = hashlib.md5(json.dumps(fl).encode()).hexdigest()[:10]

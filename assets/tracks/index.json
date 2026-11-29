@@ -1,0 +1,184 @@
+{
+ "tracks": [
+  {
+   "id": "airship-fortress",
+   "nome": "Airship Fortress",
+   "thumb": "tracks/airship-fortress/minimap.png",
+   "size": [
+    587,
+    748
+   ]
+  },
+  {
+   "id": "bowser-castle",
+   "nome": "Bowser Castle",
+   "thumb": "tracks/bowser-castle/minimap.png",
+   "size": [
+    301,
+    301
+   ]
+  },
+  {
+   "id": "dk-pass",
+   "nome": "DK Pass",
+   "thumb": "tracks/dk-pass/minimap.png",
+   "size": [
+    751,
+    756
+   ]
+  },
+  {
+   "id": "desert-hills",
+   "nome": "Desert Hills",
+   "thumb": "tracks/desert-hills/minimap.png",
+   "size": [
+    332,
+    418
+   ]
+  },
+  {
+   "id": "figure-8-circuit",
+   "nome": "Figure-8 Circuit",
+   "thumb": "tracks/figure-8-circuit/minimap.png",
+   "size": [
+    535,
+    433
+   ]
+  },
+  {
+   "id": "gba-peach-circuit",
+   "nome": "GBA Peach Circuit",
+   "thumb": "tracks/gba-peach-circuit/minimap.png",
+   "size": [
+    1049,
+    1049
+   ]
+  },
+  {
+   "id": "gba-sky-garden",
+   "nome": "GBA Sky Garden",
+   "thumb": "tracks/gba-sky-garden/minimap.png",
+   "size": [
+    875,
+    875
+   ]
+  },
+  {
+   "id": "gcn-baby-park",
+   "nome": "GCN Baby Park",
+   "thumb": "tracks/gcn-baby-park/minimap.png",
+   "size": [
+    576,
+    616
+   ]
+  },
+  {
+   "id": "gcn-luigi-circuit",
+   "nome": "GCN Luigi Circuit",
+   "thumb": "tracks/gcn-luigi-circuit/minimap.png",
+   "size": [
+    445,
+    568
+   ]
+  },
+  {
+   "id": "gcn-mushroom-bridge",
+   "nome": "GCN Mushroom Bridge",
+   "thumb": "tracks/gcn-mushroom-bridge/minimap.png",
+   "size": [
+    620,
+    342
+   ]
+  },
+  {
+   "id": "luigis-mansion",
+   "nome": "Luigi's Mansion",
+   "thumb": "tracks/luigis-mansion/minimap.png",
+   "size": [
+    835,
+    807
+   ]
+  },
+  {
+   "id": "mario-circuit",
+   "nome": "Mario Circuit",
+   "thumb": "tracks/mario-circuit/minimap.png",
+   "size": [
+    701,
+    577
+   ]
+  },
+  {
+   "id": "n64-frappe-snowland",
+   "nome": "N64 Frappe Snowland",
+   "thumb": "tracks/n64-frappe-snowland/minimap.png",
+   "size": [
+    586,
+    525
+   ]
+  },
+  {
+   "id": "peach-gardens",
+   "nome": "Peach Gardens",
+   "thumb": "tracks/peach-gardens/minimap.png",
+   "size": [
+    635,
+    635
+   ]
+  },
+  {
+   "id": "rainbow-road",
+   "nome": "Rainbow Road",
+   "thumb": "tracks/rainbow-road/minimap.png",
+   "size": [
+    651,
+    592
+   ]
+  },
+  {
+   "id": "snes-choco-island-2",
+   "nome": "SNES Choco Island 2",
+   "thumb": "tracks/snes-choco-island-2/minimap.png",
+   "size": [
+    711,
+    676
+   ]
+  },
+  {
+   "id": "snes-donut-plains-1",
+   "nome": "SNES Donut Plains 1",
+   "thumb": "tracks/snes-donut-plains-1/minimap.png",
+   "size": [
+    595,
+    595
+   ]
+  },
+  {
+   "id": "snes-koopa-beach-2",
+   "nome": "SNES Koopa Beach 2",
+   "thumb": "tracks/snes-koopa-beach-2/minimap.png",
+   "size": [
+    550,
+    389
+   ]
+  },
+  {
+   "id": "snes-mario-circuit-1",
+   "nome": "SNES Mario Circuit 1",
+   "thumb": "tracks/snes-mario-circuit-1/minimap.png",
+   "size": [
+    506,
+    474
+   ]
+  },
+  {
+   "id": "shroom-ridge",
+   "nome": "Shroom Ridge",
+   "thumb": "tracks/shroom-ridge/minimap.png",
+   "size": [
+    854,
+    800
+   ]
+  }
+ ]
+}

@@ -47,6 +47,7 @@
     const geo = { tx: (Math.abs(FL[0]) + Math.abs(FR[0])) / 2 * S, tz: (FL[2] - RL[2]) / 2 * S, wr: man.radius * S };
     const v = new Vehicle(world, { scale: S, roof: c.realH ? c.realH * 1.2 : 0, params: Object.assign(geo, c.params || {}) }); v.cyl = c.cyl || 6; v.carId = c.id; return v;
   }
+  const trafficOn = () => typeof Traffic !== 'undefined' && Traffic.ok && cfg.traffic !== 'off' && !(city && city.track);
   const settle = (v) => { for (let i = 0; i < 180; i++) v.step(1 / 120, { throttle: 0, brake: 0, hb: 0, steer: 0 }); };
   async function selectCar(id) {
     const c = CARS.find((x) => x.id === id); if (!c || carBusy || (veh && veh.carId === id)) return; carBusy = true; renderCars(id);
@@ -136,6 +137,7 @@
     try { if (typeof Traffic !== 'undefined') { const jf = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }); const [tj, nm, nb] = await Promise.all([jf('assets/traffic.json'), jf('assets/npc/npc.json'), fetchBuf('assets/npc/npc.wasm')]); await Traffic.init(R, tj, window.__props, nm, nb, q0.tex); } } catch (e) { console.warn('trafego indisponivel', e); window.__trafficErr = String(e && e.message || e); }
     setProg(0.88, 'Construindo colisão do mapa…'); await tick();
     const col = buildCollision(cm, cb, window.__props); world = new World(col.V, col.surf, 16); if (typeof Traffic !== 'undefined') Traffic.world = world;
+    cityPack = { man: cm, buf: cb, props: R.props }; R.env0 = Object.assign({}, R.env); fetch('assets/tracks/index.json').then((r) => r.json()).then((j) => { window.__tracks = j.tracks; }).catch(() => { window.__tracks = []; });
     const sp = cm.spawn; veh = makeVehicle(first); const sc0 = (!dbg && typeof Hub !== 'undefined') ? Hub.SCENE : null;
     if (sc0) { veh.place(sc0.x, sc0.y + 0.8, sc0.z, sc0.yaw); } else veh.place(sp.pos[0], sp.pos[1] + 0.8, sp.pos[2], sp.yaw); settle(veh);
     veh.safe = { x: veh.p[0], y: veh.p[1], z: veh.p[2], yaw: sp.yaw }; cfg.car = first.id; applyPaint(first); renderCars(); if (typeof FH2 !== 'undefined') FH2.capture(R, veh, first);
@@ -202,6 +204,7 @@
   function updateParticles(dt) {
     if (mode === 'play' && QUAL[qName].scale > 0.5) {
       for (const w of veh.wheels) {
+        if (w.py < getWaterY() + 0.3 && veh.speed > 3) { emitAcc += Math.min(1, veh.speed / 18) * 40 * dt; const n2 = emitAcc | 0; emitAcc -= n2; for (let i = 0; i < n2; i++) emit(w.px + (Math.random() - .5) * .5, getWaterY() + 0.05, w.pz + (Math.random() - .5) * .5, veh.v[0] * 0.15 + (Math.random() - .5) * 2.2, 1.6 + Math.random() * 2.2, veh.v[2] * 0.15 + (Math.random() - .5) * 2.2, 0.5, 0.8); continue; }
         if (!w.ground) continue; const dust = w.surf === 2 || w.surf === 3, rate = dust ? Math.min(1, veh.speed / 14) * 22 : w.skid * 70;
         if (rate < 2) continue; emitAcc += rate * dt; const n = emitAcc | 0; emitAcc -= n;
         for (let i = 0; i < n; i++) emit(w.px + (Math.random() - .5) * .3, w.py + 0.1, w.pz + (Math.random() - .5) * .3, veh.v[0] * 0.25 + (Math.random() - .5) * 1.2, 0.7 + Math.random() * 1.2, veh.v[2] * 0.25 + (Math.random() - .5) * 1.2, dust ? 0.9 : 0.7, dust ? 0.9 : 1.2);
@@ -237,7 +240,7 @@
     mctx.setLineDash([]); const cone = mctx.createRadialGradient(0, 0, 0, 0, 0, s * 0.8); cone.addColorStop(0, 'rgba(255,176,46,.30)'); cone.addColorStop(1, 'rgba(255,176,46,0)');
     mctx.fillStyle = cone; mctx.beginPath(); mctx.moveTo(0, 0); mctx.arc(0, 0, s * 0.8, -Math.PI / 2 - 0.5, -Math.PI / 2 + 0.5); mctx.closePath(); mctx.fill(); mctx.restore();
     // trafego: pontos dos NPCs proximos (viaturas piscam vermelho/azul)
-    if (typeof Traffic !== 'undefined' && Traffic.ok && cfg.traffic !== 'off') {
+    if (trafficOn()) {
       const tt = performance.now() / 180 | 0;
       for (const c of Traffic.cars) {
         if (c.hit > 0 && c.hitT > 3) continue; const [qx, qy] = toM(c.x, c.z); if (Math.hypot(qx, qy) > s - 6 * u) continue;
@@ -274,12 +277,48 @@
     drawMinimap();
   }
 
+  // ---------- troca de mapa: cidade (mundo aberto) ou uma das pistas (assets/tracks, geradas por tools/pistas/pack_obj.py) ----------
+  const ENVS = {
+    city: {},
+    day: { sunCol: [1.9, 1.75, 1.5], ambSky: [0.62, 0.7, 0.85], ambGround: [0.46, 0.43, 0.38], zenith: [0.2, 0.42, 0.8], horizon: [0.62, 0.78, 0.95], exposure: 0.95 },
+    night: { sunCol: [0.55, 0.6, 0.95], ambSky: [0.26, 0.3, 0.5], ambGround: [0.18, 0.18, 0.28], zenith: [0.02, 0.03, 0.1], horizon: [0.09, 0.11, 0.24], exposure: 1.1 },
+    lava: { sunCol: [1.9, 1.0, 0.55], ambSky: [0.55, 0.28, 0.2], ambGround: [0.45, 0.22, 0.14], zenith: [0.16, 0.04, 0.03], horizon: [0.5, 0.18, 0.08], exposure: 0.95 },
+    snow: { sunCol: [1.7, 1.7, 1.8], ambSky: [0.82, 0.87, 0.97], ambGround: [0.66, 0.69, 0.76], zenith: [0.3, 0.5, 0.85], horizon: [0.76, 0.86, 0.96], exposure: 0.9 },
+    desert: { sunCol: [2.2, 1.9, 1.4], ambSky: [0.72, 0.66, 0.56], ambGround: [0.55, 0.46, 0.34], zenith: [0.28, 0.5, 0.85], horizon: [0.86, 0.8, 0.66], exposure: 0.92 },
+    space: { sunCol: [1.2, 1.2, 1.7], ambSky: [0.5, 0.42, 0.85], ambGround: [0.35, 0.3, 0.6], zenith: [0, 0, 0.03], horizon: [0.05, 0.02, 0.12], exposure: 1.05 },
+  };
+  let cityPack = null, mapBusy = false; const trackCache = {};
+  async function setMap(id) {
+    id = id && id !== 'city' ? id : null; if (mapBusy || !cityPack || (id || 'city') === (cfg.map || 'city')) return false; mapBusy = true;
+    const wasMenu = mode === 'menu'; toast(id ? 'Carregando pista…' : 'Carregando a cidade…', 15000);
+    try {
+      let man, buf;
+      if (!id) { man = cityPack.man; R.city = man; }
+      else if (trackCache[id]) { man = trackCache[id].man; buf = trackCache[id].buf; R.city = man; }
+      else {
+        man = await fetch('assets/tracks/' + id + '/track.json').then((r) => { if (!r.ok) throw new Error('pista ' + id + ' ' + r.status); return r.json(); }); buf = await fetchBuf('assets/tracks/' + id + '/track.wasm');
+        for (const m of man.mats) m.tex = 'tracks/' + id + '/' + m.tex; man.minimap.bigRes = man.minimap.res; man.minimap.big = null; await R.loadCity(man, buf, 1); trackCache[id] = { man, buf };
+      }
+      city = man; R.props = id ? null : cityPack.props;
+      const col = buildCollision(man, id ? buf : cityPack.buf, id ? null : window.__props); world = new World(col.V, col.surf, 16); veh.world = world; if (typeof Traffic !== 'undefined') { Traffic.world = world; Traffic.clear(); }
+      setWaterY(id ? (man.track.waterY != null ? man.track.waterY : -1e5) : 0);
+      R.env = Object.assign({}, R.env0, ENVS[id ? (man.track.env || 'day') : 'city'] || {});
+      minimapImg = new Image(); minimapImg.src = 'assets/' + man.minimap.img; if (typeof BigMap !== 'undefined' && BigMap.reset) BigMap.reset(); waypoint = null;
+      const sp = man.spawn, sc0 = (!id && wasMenu && typeof Hub !== 'undefined') ? Hub.SCENE : null;
+      veh.v[0] = veh.v[1] = veh.v[2] = 0; if (sc0) veh.place(sc0.x, sc0.y + 0.8, sc0.z, sc0.yaw); else veh.place(sp.pos[0], sp.pos[1] + 0.8, sp.pos[2], sp.yaw); settle(veh);
+      const yw = sc0 ? sc0.yaw : sp.yaw; veh.safe = { x: veh.p[0], y: veh.p[1], z: veh.p[2], yaw: yw }; camYaw = yw; camPos = [veh.p[0] - Math.sin(yw) * 6, veh.p[1] + 2, veh.p[2] - Math.cos(yw) * 6]; camTgt = veh.p.slice(); CamMLC.reset();
+      scenic = !!sc0; if (typeof Hub !== 'undefined') Hub.sceneOn = scenic; cfg.map = id || 'city'; save();
+      toast(id ? man.track.nome : 'Cidade · mundo aberto', 2600);
+    } catch (e) { console.error(e); toast('Não consegui carregar o mapa: ' + (e && e.message || e), 4500); }
+    mapBusy = false; return true;
+  }
+  const mapName = () => (city && city.track ? city.track.nome : 'Cidade · mundo aberto');
   // ---------- menu ----------
   const show = (id, on) => { $(id).hidden = !on; };
   function startGame() {
     if (mode !== 'menu') return;
     if (scenic) { // sai do cenário da tela inicial e vai para o ponto de largada escolhido (padrão: centro)
-      scenic = false; if (typeof Hub !== 'undefined') Hub.sceneOn = false; const sp = city.spawn, ch = typeof Hub !== 'undefined' ? Hub.spawn() : null, q = ch || { x: sp.pos[0], y: sp.pos[1], z: sp.pos[2], yaw: sp.yaw };
+      scenic = false; if (typeof Hub !== 'undefined') Hub.sceneOn = false; const sp = city.spawn, ch = typeof Hub !== 'undefined' && !city.track ? Hub.spawn() : null, q = ch || { x: sp.pos[0], y: sp.pos[1], z: sp.pos[2], yaw: sp.yaw };
       veh.v[0] = veh.v[1] = veh.v[2] = 0; veh.place(q.x, q.y + 0.8, q.z, q.yaw); settle(veh); veh.safe = { x: veh.p[0], y: veh.p[1], z: veh.p[2], yaw: q.yaw }; camYaw = q.yaw; camPos = [veh.p[0] - Math.sin(q.yaw) * 6, veh.p[1] + 2, veh.p[2] - Math.cos(q.yaw) * 6]; camTgt = veh.p.slice(); CamMLC.reset();
     }
     Sound.start(); Sound.setOn(cfg.sound); mode = 'play'; show('menu', false); show('hud', true); if (isTouch) show('touch', true); Input.edge = {}; if (window.__trafficErr && cfg.traffic !== 'off') setTimeout(() => toast('Tráfego indisponível: ' + window.__trafficErr, 6000), 800);
@@ -340,6 +379,7 @@
     if (mode === 'menu') { if (Input.take('padA') || Input.take('pause')) { if (!$('start').disabled) startGame(); } }
     else if (Input.take('pause')) { if (mapOpen) closeMap(); else setPause(mode === 'play'); }
     if (Input.take('map')) { if (mapOpen) closeMap(); else if (mode === 'play') openMap(); }
+    if (mode === 'play' && city && city.track && veh && (veh.p[1] < city.track.minY - 40 || veh.inWater > 3.5)) { veh.respawn(true); toast('De volta à pista', 1600); }
     if (mode === 'play') {
       if (Input.take('cam')) { camMode = (camMode + 1) % CAMS.length; if (camMode < 2) { cfg.camStyle = camMode === 0 ? 'mlc' : 'simple'; save(); } sync(); toast('Câmera: ' + CAMS[camMode].n, 1100); }
       if (Input.take('reset')) { veh.respawn(false); toast('Carro desvirado', 1200); }
@@ -347,7 +387,7 @@
       if (Input.take('trans')) setTrans(cfg.trans === 'manual' ? 'auto' : 'manual', true);
       veh.manual = cfg.trans === 'manual';
       if (Input.take('shUp')) { if (veh.manual) veh.shiftReq = 1; } if (Input.take('shDn')) { if (veh.manual) veh.shiftReq = -1; }
-      acc += dt; let n = 0; const trf = typeof Traffic !== 'undefined' && Traffic.ok && cfg.traffic !== 'off'; while (acc >= HZ && n < 10) { veh.step(HZ, inp); if (trf) Traffic.collide(veh, HZ); acc -= HZ; n++; } if (n === 10) acc = 0;
+      acc += dt; let n = 0; const trf = trafficOn(); while (acc >= HZ && n < 10) { veh.step(HZ, inp); if (trf) Traffic.collide(veh, HZ); acc -= HZ; n++; } if (n === 10) acc = 0;
       if (trf) Traffic.step(dt, veh, now / 1000); else if (typeof Traffic !== 'undefined' && Traffic.cars.length) Traffic.clear();
       orbitYaw += ((inp.orbit || 0) * 1.4 - orbitYaw) * Math.min(1, 6 * dt) * (inp.orbit ? 1 : 0.4); if (!inp.orbit) orbitYaw *= Math.exp(-2.5 * dt);
       if (veh.impact > 3.5) { Sound.crash(veh.impact); Input.rumble(veh.impact / 20, 180); shake = Math.min(1.6, veh.impact / 9); if (veh.impact > 8) toast('Batida!', 700); }
@@ -370,7 +410,7 @@
       shadow = { c: [veh.p[0], veh.p[1] - h.t, veh.p[2]], n, f, r: nrm(cross(f, n)), a: clamp(0.62 - (h.t - 0.55) * 0.09, 0, 0.62) };
     }
     if (cfg.shadows === 'off') shadow = null;
-    R.npcShadow = cfg.shadows !== 'off'; const npcs = mode !== 'menu' && typeof Traffic !== 'undefined' && Traffic.ok && cfg.traffic !== 'off' ? Traffic.frame(veh) : null;
+    R.npcShadow = cfg.shadows !== 'off'; const npcs = mode !== 'menu' && trafficOn() ? Traffic.frame(veh) : null;
     R.render({ cam: camOut, time: now / 1000, npcs, particles: P, car: { R: veh.R, p: veh.p, wheels: veh.wheels, steerA: veh.steerA, hModel: veh.P.hCom, scale: veh.P.scale, anchorY: veh.P.anchorY, brake: mode === 'play' ? (veh.gear < 0 ? veh.throttle : veh.brake) : 0, shadow, hideBody: mode === 'play' && !!CAMS[camMode].drv } });
     if (mode === 'menu' && typeof Hub !== 'undefined' && Hub.wantSnap) Hub.snap(canvas);
     if (mode === 'play' || mode === 'pause') {
@@ -386,6 +426,6 @@
   }
   // informacoes do carro atual para o menu de pausa (src/mods/pause_fh.js)
   window.__carInfo = () => { const c = curCar(); return c ? { name: c.name, brand: c.brand, cls: c['class'], specs: c.specs, susp: (c.params || {}).susp, scale: c.scale, mass: (c.params || {}).mass, awd: (c.params || {}).awd } : null; };
-  window.__game = { paintReport() { const c = curCar(), m = c && c.man; return m ? { car: c.id, zonas: (m.paintZones || []).map((z) => ({ nome: z.name, materiais: z.mats.map((i) => m.mats[i].name) })), materiais: m.mats.map((x, i) => i + ': ' + x.name + (x.pz !== undefined ? '  <== PINTURA' : '')) } : null; }, save, selectCar, get cars() { return CARS; }, get veh() { return veh; }, get world() { return world; }, get R() { return R; }, get mode() { return mode; }, get city() { return city; }, get waypoint() { return waypoint; }, set waypoint(w) { waypoint = w; }, get mapOpen() { return mapOpen; }, openMap, closeMap, cfg, start: startGame, setCam(m) { camMode = m; }, get frames() { return frames; }, get cam() { return camOut; } };
+  window.__game = { paintReport() { const c = curCar(), m = c && c.man; return m ? { car: c.id, zonas: (m.paintZones || []).map((z) => ({ nome: z.name, materiais: z.mats.map((i) => m.mats[i].name) })), materiais: m.mats.map((x, i) => i + ': ' + x.name + (x.pz !== undefined ? '  <== PINTURA' : '')) } : null; }, save, selectCar, setMap, mapName, get map() { return cfg.map || 'city'; }, get cars() { return CARS; }, get veh() { return veh; }, get world() { return world; }, get R() { return R; }, get mode() { return mode; }, get city() { return city; }, get waypoint() { return waypoint; }, set waypoint(w) { waypoint = w; }, get mapOpen() { return mapOpen; }, openMap, closeMap, cfg, start: startGame, setCam(m) { camMode = m; }, get frames() { return frames; }, get cam() { return camOut; } };
   boot().catch((e) => { console.error(e); $('ptxt').textContent = 'Erro ao carregar: ' + e.message; $('bar').style.background = 'var(--hot)'; });
 })();

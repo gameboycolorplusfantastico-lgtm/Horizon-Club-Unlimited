@@ -78,6 +78,7 @@ const Hub = (() => {
   ];
   const RACE = [
     T('Começar', { c: '', photo: 0, act: 'go', big: 1, sub: 'Dirigir pela cidade' }),
+    T('Mapa', { act: 'map', ic: 'grid' }),
     T('Ponto de largada', { act: 'spot', ic: 'grid' }),
     T('Tráfego', { act: 'dens', bars: 1 }),
     T('Opções', { act: 'opts', checks: 1 }),
@@ -171,6 +172,7 @@ const Hub = (() => {
       if (x.ic) inner = '<div class="ic">' + svg(x.ic) + '</div>' + inner;
       if (x.bars) inner += '<div class="fx-bars">' + [1, 2, 3].map((n) => '<i style="height:' + (lvl >= n ? 38 + n * 18 : 18) + '%;' + (lvl >= n ? 'background:#9aa3ad' : '') + '"></i>').join('') + '</div>';
       if (x.checks) inner += '<div class="fx-checks"><i></i><i></i></div>';
+      if (x.act === 'map') inner += '<div class="sub">' + esc(G() && G().mapName ? G().mapName() : 'Cidade') + '</div>';
       if (x.act === 'spot') inner += '<div class="sub">' + esc(SPOTS[spotI].n) + '</div>';
       if (x.act === 'dens') inner += '<div class="sub">' + esc(d[1]) + '</div>';
       if (x.sub) inner += '<div class="sub">' + esc(x.sub) + '</div>';
@@ -204,6 +206,7 @@ const Hub = (() => {
       case 'go': { const k = $('start'); if (k && !k.disabled) k.click(); return; }
       case 'spot': spotI = (spotI + 1) % SPOTS.length; renderRace(); mark(); return;
       case 'dens': setDens(1); return;
+      case 'map': { const g = G(), L = ['city'].concat((window.__tracks || []).map((t) => t.id)), i = L.indexOf(g.map); g.setMap(L[(i + 1) % L.length]).then(() => { renderRace(); mark(); }); return; }
       case 'info': toast(x.msg || ''); return;
       case 'carname': case 'count': { const k = $('open-garage'); if (k) k.click(); return; }
     }
