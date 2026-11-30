@@ -18,3 +18,4 @@ largada na linha de largada (material "start"/heurística); colisão por materia
   Pendente (refino): ajustar luz/neblina por pista (airship muito azul), Koopa Beach largada lenta, boost pads sem teste visual, heading do spawn em pistas sem linha de largada (figure-8).
   Reempacotar: python3 tools/pistas/pack_obj.py /home/claude/mk [ids] ; depois python3 tools/build.py
 [6b] +3 pistas (Yoshi Falls, Wario Stadium, Waluigi Pinball) em tracks.json/assets/tracks; waterY = nivel mais baixo de agua. Total 23.
+[6c] 2026-11-29: colisao em grades/barreiras via tracks.json 'solid'; largada via 'start' (material da placa Mario Kart/xadrez; along=-normal da placa); recuo 7m ate achar pista. start removido em figure-8/frappe/wario/waluigi (sem placa confiavel -> auto). Pendente: airship camera colada na parede na largada; koopa arranque lento; personagem/sair do carro DESCARTADO a pedido do usuario.

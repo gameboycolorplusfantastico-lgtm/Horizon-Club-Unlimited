@@ -6,7 +6,17 @@
    "nome": "Airship Fortress",
    "dir": "Airship_Fortress",
    "obj": "airship_course/airship_course.obj",
-   "env": "night"
+   "env": "night",
+   "scale": 1.51855,
+   "solid": [
+    "lambert332",
+    "lambert335",
+    "lambert376",
+    "lambert377",
+    "lambert344",
+    "lambert375",
+    "lambert356"
+   ]
   },
   {
    "id": "bowser-castle",
@@ -14,7 +24,11 @@
    "dir": "Bowser_Castle",
    "obj": "Bowser Castle/Bowser Castle.obj",
    "sky": "Bowser Castle/Skybox.obj",
-   "env": "lava"
+   "env": "lava",
+   "scale": 2.78968,
+   "start": [
+    "material_4"
+   ]
   },
   {
    "id": "dk-pass",
@@ -22,7 +36,12 @@
    "dir": "DK_Pass",
    "obj": "DK Pass/DK Pass.obj",
    "sky": "DK Pass/Skybox.obj",
-   "env": "snow"
+   "env": "snow",
+   "scale": 1.00121,
+   "solid": [
+    "material_9_001",
+    "material_8_001"
+   ]
   },
   {
    "id": "desert-hills",
@@ -30,46 +49,71 @@
    "dir": "Desert_Hills",
    "obj": "desert_course.obj",
    "sky": "desert_course_V.obj",
-   "env": "desert"
+   "env": "desert",
+   "scale": 0.93108,
+   "start": [
+    "lambert291"
+   ],
+   "solid": [
+    "lambert310"
+   ]
   },
   {
    "id": "figure-8-circuit",
    "nome": "Figure-8 Circuit",
    "dir": "Figure_Eight_Circuit",
-   "obj": "cross_course/cross_course.obj"
+   "obj": "cross_course/cross_course.obj",
+   "scale": 1.13675,
+   "solid": [
+    "lambert238"
+   ]
   },
   {
    "id": "gba-peach-circuit",
    "nome": "GBA Peach Circuit",
    "dir": "GBA_Peach_Circuit",
    "obj": "circuit/Circuit.obj",
-   "sky": "Sky/Sky.obj"
+   "sky": "Sky/Sky.obj",
+   "scale": 1.54493
   },
   {
    "id": "gba-sky-garden",
    "nome": "GBA Sky Garden",
    "dir": "GBA_Sky_Garden",
-   "obj": "old_sky_agb.obj"
+   "obj": "old_sky_agb.obj",
+   "scale": 1.39956
   },
   {
    "id": "gcn-baby-park",
    "nome": "GCN Baby Park",
    "dir": "GCN_Baby_Park",
-   "obj": "GCN Baby Park/old_baby_gc.obj"
+   "obj": "GCN Baby Park/old_baby_gc.obj",
+   "scale": 0.96348
   },
   {
    "id": "gcn-luigi-circuit",
    "nome": "GCN Luigi Circuit",
    "dir": "GCN_Luigi_Circuit",
    "obj": "GCN Luigi Circuit/old_luigi_gc.obj",
-   "sky": "GCN Luigi Circuit/old_luigi_gc_V.obj"
+   "sky": "GCN Luigi Circuit/old_luigi_gc_V.obj",
+   "scale": 0.8847,
+   "start": [
+    "lambert206"
+   ]
   },
   {
    "id": "gcn-mushroom-bridge",
    "nome": "GCN Mushroom Bridge",
    "dir": "GCN_Mushroom_Bridge",
    "obj": "Mushroom Bridge/course/Kinoko.obj",
-   "sky": "Mushroom Bridge/skybox/Skybox.obj"
+   "sky": "Mushroom Bridge/skybox/Skybox.obj",
+   "scale": 1.44683,
+   "solid": [
+    "material_1",
+    "material_6",
+    "material_9",
+    "material_10"
+   ]
   },
   {
    "id": "luigis-mansion",
@@ -77,14 +121,27 @@
    "dir": "Luigis_Mansion",
    "obj": "Luigi's Mansion/Luigi's Mansion.obj",
    "sky": "Luigi's Mansion/Skybox.obj",
-   "env": "night"
+   "env": "night",
+   "scale": 1.34926,
+   "solid": [
+    "material_12_001"
+   ]
   },
   {
    "id": "mario-circuit",
    "nome": "Mario Circuit",
    "dir": "Mario_Circuit",
    "obj": "mario_course.obj",
-   "sky": "sky.obj"
+   "sky": "sky.obj",
+   "scale": 1.33738,
+   "start": [
+    "material_3"
+   ],
+   "solid": [
+    "material_15",
+    "material_16",
+    "material_20"
+   ]
   },
   {
    "id": "n64-frappe-snowland",
@@ -92,13 +149,15 @@
    "dir": "N64_Frappe_Snowland",
    "obj": "N64 Frappe Snowland/old_frappe_64.obj",
    "sky": "N64 Frappe Snowland/old_frappe_64_V.obj",
-   "env": "snow"
+   "env": "snow",
+   "scale": 1.27068
   },
   {
    "id": "peach-gardens",
    "nome": "Peach Gardens",
    "dir": "Peach_Gardens",
-   "obj": "Peach Garden.obj"
+   "obj": "Peach Garden.obj",
+   "scale": 1.38206
   },
   {
    "id": "rainbow-road",
@@ -106,42 +165,54 @@
    "dir": "Rainbow_Road",
    "obj": "Rainbow/course_model.obj",
    "sky": "Rainbow/course_model_V.obj",
-   "env": "space"
+   "env": "space",
+   "scale": 66.45329,
+   "start": [
+    "lambert212"
+   ],
+   "solid": [
+    "lwall"
+   ]
   },
   {
    "id": "snes-choco-island-2",
    "nome": "SNES Choco Island 2",
    "dir": "SNES_Choco_Island_2",
    "obj": "old_choco_sfc/course_model.obj",
-   "sky": "old_choco_sfc_bg/course_model_v.obj"
+   "sky": "old_choco_sfc_bg/course_model_v.obj",
+   "scale": 1.42174
   },
   {
    "id": "snes-donut-plains-1",
    "nome": "SNES Donut Plains 1",
    "dir": "SNES_Donut_Plains_1",
    "obj": "old_donut_sfc/old_donut_sfc.obj",
-   "sky": "old_donut_sfc_bg/old_donut_sfc_V.obj"
+   "sky": "old_donut_sfc_bg/old_donut_sfc_V.obj",
+   "scale": 1.15315
   },
   {
    "id": "snes-koopa-beach-2",
    "nome": "SNES Koopa Beach 2",
    "dir": "SNES_Koopa_Beach_2",
    "obj": "old_noko/old_noko_sfc.obj",
-   "sky": "old_noko_sfc_bg/old_noko_sfc_v.obj"
+   "sky": "old_noko_sfc_bg/old_noko_sfc_v.obj",
+   "scale": 0.81603
   },
   {
    "id": "snes-mario-circuit-1",
    "nome": "SNES Mario Circuit 1",
    "dir": "SNES_Mario_Circuit_1",
    "obj": "course_model.obj",
-   "sky": "course_model_V.obj"
+   "sky": "course_model_V.obj",
+   "scale": 1.43349
   },
   {
    "id": "shroom-ridge",
    "nome": "Shroom Ridge",
    "dir": "Shroom_Ridge",
    "obj": "ridge_course/Ridge.obj",
-   "sky": "ridge_course/RidgeV.obj"
+   "sky": "ridge_course/RidgeV.obj",
+   "scale": 1.11315
   },
   {
    "id": "yoshi-falls",
@@ -149,7 +220,8 @@
    "dir": "Yoshi_Falls",
    "obj": "bank_course/bank_course.obj",
    "sky": "bank_course/course_model_V.obj",
-   "env": "snow"
+   "env": "snow",
+   "scale": 0.99282
   },
   {
    "id": "wario-stadium",
@@ -157,7 +229,13 @@
    "dir": "Wario_Stadium",
    "obj": "Wario Stadium/Wario Stadium.obj",
    "sky": "Wario Stadium/Wario Stadium V.obj",
-   "env": "desert"
+   "env": "desert",
+   "scale": 1.25939,
+   "solid": [
+    "lambert329",
+    "lambert330",
+    "lambert238"
+   ]
   },
   {
    "id": "waluigi-pinball",
@@ -165,7 +243,12 @@
    "dir": "Waluigi_Pinball",
    "obj": "Waluigi_Pinball/Waluigi_Pinball.obj",
    "sky": "Waluigi_Pinball/Waluigi_PinballV.obj",
-   "env": "night"
+   "env": "night",
+   "scale": 0.81289,
+   "solid": [
+    "pin_rail1",
+    "pin_tesuri1"
+   ]
   }
  ]
 }
