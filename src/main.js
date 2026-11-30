@@ -227,7 +227,7 @@
     const dpr = Math.min(2, window.devicePixelRatio || 1), css = mm.clientWidth || 150, px = Math.round(css * dpr); if (mm.width !== px) mm.width = mm.height = px;
     const s = px / 2, u = dpr; mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, px, px); mctx.fillStyle = '#0e2c4c'; mctx.fillRect(0, 0, px, px);
     // o mapa afasta com a velocidade (suave, sem pulos) e gira com o carro (frente para cima)
-    const spdK = Math.hypot(veh.v[0], veh.v[2]) * 3.6, spanT = 360 + Math.min(340, spdK * 1.6); mmSpan += (spanT - mmSpan) * 0.06;
+    const spdK = Math.hypot(veh.v[0], veh.v[2]) * 3.6, spanT = (city && city.track ? 230 : 360) + Math.min(city && city.track ? 220 : 340, spdK * 1.4); mmSpan += (spanT - mmSpan) * 0.06;
     const kpm = px / mmSpan, rot = veh.yaw - Math.PI, cR = Math.cos(rot), sR = Math.sin(rot);
     const toM = (x, z) => { const dx = (x - veh.p[0]) * kpm, dz = (z - veh.p[2]) * kpm; return [dx * cR - dz * sR, dx * sR + dz * cR]; };
     if (minimapImg && minimapImg.complete && city) {
@@ -257,6 +257,14 @@
       mctx.restore();
       mctx.save(); mctx.font = '700 ' + Math.round(9 * u) + 'px system-ui,sans-serif'; mctx.textAlign = 'center'; mctx.fillStyle = '#ffe21a'; mctx.strokeStyle = 'rgba(8,12,20,.9)'; mctx.lineWidth = 3 * u;
       const lab = dm >= 1000 ? (dm / 1000).toFixed(1) + ' km' : Math.round(dm / 10) * 10 + ' m'; mctx.strokeText(lab, s, px - 8 * u); mctx.fillText(lab, s, px - 8 * u); mctx.restore();
+    }
+    /* pistas: bandeira quadriculada na largada/chegada (seta na borda quando longe) */
+    if (city && city.track && city.spawn) {
+      const sp = city.spawn, fx = sp.pos[0] + Math.sin(sp.yaw) * 7, fz = sp.pos[2] + Math.cos(sp.yaw) * 7, [qx, qy] = toM(fx, fz), d = Math.hypot(qx, qy), Rm = s - 11 * u;
+      mctx.save(); mctx.translate(s, s);
+      if (d > Rm) { mctx.rotate(Math.atan2(qy, qx)); mctx.fillStyle = '#fff'; mctx.strokeStyle = '#0a0e14'; mctx.lineWidth = 1.5 * u; mctx.beginPath(); mctx.moveTo(Rm + 5 * u, 0); mctx.lineTo(Rm - 4 * u, -5 * u); mctx.lineTo(Rm - 4 * u, 5 * u); mctx.closePath(); mctx.stroke(); mctx.fill(); }
+      else { mctx.translate(qx, qy); mctx.rotate(rot * 0); const q = 3.2 * u; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { mctx.fillStyle = (i + j) & 1 ? '#10151d' : '#fff'; mctx.fillRect((i - 2) * q, (j - 2) * q, q, q); } mctx.strokeStyle = '#ffb02e'; mctx.lineWidth = 1.5 * u; mctx.strokeRect(-2 * q, -2 * q, 4 * q, 4 * q); }
+      mctx.restore();
     }
     // jogador
     mctx.save(); mctx.translate(s, s); mctx.shadowColor = 'rgba(255,176,46,.8)'; mctx.shadowBlur = 8 * u; mctx.fillStyle = '#ffb02e'; mctx.strokeStyle = '#0a0e14'; mctx.lineWidth = 2 * u;

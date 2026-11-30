@@ -479,7 +479,7 @@ class Vehicle {
 }
 
 // ===== decodifica o mapa empacotado em triângulos de colisão =====
-const COLLIDE_CATS = { Street: 1, Buildings: 1, Opaque: 1, Misc: 1, Track: 1 };
+const COLLIDE_CATS = { Street: 1, Buildings: 1, Opaque: 1, Misc: 1, Track: 1, Wall: 1 };
 function surfFromUV(u, v) {
   const cx = ((Math.floor(u * 4) % 4) + 4) % 4, cy = ((Math.floor(v * 4) % 4) + 4) % 4;
   // células da textura de rua (grade 4x4): (1,2) e (3,0) = rua; (1,3) = asfalto de cruzamento (faixa STOP + faixa de pedestres)

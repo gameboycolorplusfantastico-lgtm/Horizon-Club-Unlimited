@@ -63,3 +63,20 @@ def is_checker(path):
     if (dark | light).mean() < 0.85 or not (0.3 < dark.mean() < 0.7): return False
     tr = ((dark[:, 1:] != dark[:, :-1]).mean() + (dark[1:] != dark[:-1]).mean()) / 2
     return tr > 0.012 and dark.mean() > 0.4 and light.mean() > 0.4
+
+
+def checker_bands(path, nb=8):
+    """faixas horizontais (fracao de linhas da imagem, topo=0) cheias de xadrez preto/branco: texturas atlas com a linha de largada numa faixa"""
+    from PIL import Image
+    try: im = Image.open(path).convert('RGBA')
+    except Exception: return []
+    a = np.asarray(im).astype(float); H = a.shape[0]; out = []
+    if H < 16: return []
+    for b in range(nb):
+        r0, r1 = int(b * H / nb), int((b + 1) * H / nb); g = a[r0:r1, :, :3].mean(2); al = a[r0:r1, :, 3]
+        if g.size < 64 or (al < 128).mean() > 0.2: continue
+        dark = g < 80; light = g > 175
+        if (dark | light).mean() < 0.9 or not (0.3 < dark.mean() < 0.7): continue
+        tr = ((dark[:, 1:] != dark[:, :-1]).mean() + (dark[1:] != dark[:-1]).mean()) / 2
+        if tr > 0.03: out.append((b / nb, (b + 1) / nb))
+    return out

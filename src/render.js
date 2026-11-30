@@ -238,7 +238,7 @@ class Renderer {
     this.cityVbo = this.uploadBin(buf); const nT = man.mats.length * 2 + 0; let done = 0;
     for (const pr of man.prims) this.prepPrim(this.cityVbo, pr);
     // agrupa primitivas por material, ordem de desenho: opaco, máscara, blend
-    man.groups = man.mats.map(() => []); man.skyPrims = []; for (const pr of man.prims) { if (pr.c === 'Sky') man.skyPrims.push(pr); else man.groups[pr.m].push(pr); }
+    man.groups = man.mats.map(() => []); man.skyPrims = []; for (const pr of man.prims) { if (pr.c === 'Sky') man.skyPrims.push(pr); else if (pr.c !== 'Wall') man.groups[pr.m].push(pr); }
     man.order = man.mats.map((m, i) => i).sort((a, b) => ({ opaque: 0, mask: 1, blend: 2 })[man.mats[a].mode] - ({ opaque: 0, mask: 1, blend: 2 })[man.mats[b].mode]);
     for (const m of man.mats) {
       m.glTex = await this.loadTex('assets/' + m.tex, true, texScale); if (m.ao) m.glAo = await this.loadTex('assets/' + m.ao, false, texScale); onProg && onProg(++done / man.mats.length);

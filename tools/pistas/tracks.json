@@ -16,7 +16,8 @@
     "lambert344",
     "lambert375",
     "lambert356"
-   ]
+   ],
+   "nobound": true
   },
   {
    "id": "bowser-castle",
@@ -81,7 +82,8 @@
    "nome": "GBA Sky Garden",
    "dir": "GBA_Sky_Garden",
    "obj": "old_sky_agb.obj",
-   "scale": 1.39956
+   "scale": 1.39956,
+   "nobound": true
   },
   {
    "id": "gcn-baby-park",
@@ -172,7 +174,8 @@
    ],
    "solid": [
     "lwall"
-   ]
+   ],
+   "nobound": true
   },
   {
    "id": "snes-choco-island-2",
@@ -221,7 +224,18 @@
    "obj": "bank_course/bank_course.obj",
    "sky": "bank_course/course_model_V.obj",
    "env": "snow",
-   "scale": 0.99282
+   "scale": 0.99282,
+   "start": [
+    "lambert301"
+   ],
+   "start_uv": [
+    0.0,
+    0.3
+   ],
+   "solid": [
+    "lambert300",
+    "lambert272"
+   ]
   },
   {
    "id": "wario-stadium",
@@ -248,7 +262,8 @@
    "solid": [
     "pin_rail1",
     "pin_tesuri1"
-   ]
+   ],
+   "nobound": true
   }
  ]
 }
