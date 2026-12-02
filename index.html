@@ -3231,7 +3231,7 @@ window.Niko = Niko;
 // - fetch() de qualquer arquivo de assets/ passa primeiro pelo cache (inclusive carros, capas, NPCs, tráfego).
 // - Quando o manifest muda (nova atualização do jogo) o cache antigo é apagado sozinho.
 const Preload = (() => {
-  const NAME = 'hcu-assets', LSK = 'hcu-assets-ver';
+  const NAME = 'hcu-assets-miami', LSK = 'hcu-assets-ver-miami';
   const okCache = typeof caches !== 'undefined';
   const orig = window.fetch.bind(window);
   let man = null, running = null, skipRes = null;
@@ -3768,7 +3768,7 @@ const Traffic = (() => {
     if (typeof Preload !== 'undefined' && typeof Hub !== 'undefined') await Preload.run((s) => Hub.dl(s), first.dir); // baixa TODOS os arquivos (fica salvo no navegador)
     let gotC = 0, gotK = 0; const upd = () => setProg(0.04 + 0.5 * Math.min(1, (gotC + gotK) / (1.91e7 + (first.bytes || 4e6))), 'Baixando mapa e carro…');
     const [cm, cb, kk] = await Promise.all([
-      fetch('assets/city.json').then((r) => r.json()), fetchBuf('assets/city.wasm', (g) => { gotC = g; upd(); }),
+      fetch('assets/city.json?v=miami').then((r) => r.json()), fetchBuf('assets/city.wasm?v=miami', (g) => { gotC = g; upd(); }),
       fetchCar(first, (g) => { gotK = g; upd(); }),
     ]);
     city = cm; setProg(0.56, 'Carregando texturas…'); await tick();
