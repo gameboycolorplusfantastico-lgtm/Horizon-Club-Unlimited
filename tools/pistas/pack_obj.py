@@ -120,7 +120,9 @@ def find_start(tris, kinds, mats, names=None, uvband=None):
         h = vn[:, [0, 2]].sum(0) if np.linalg.norm(vn[:, [0, 2]]) > 1e-6 else None
         if h is not None and np.linalg.norm(h) > 1e-6: along = -h / np.linalg.norm(h); known = True; ycen = float(pts[:, 1].min())
         else:
-            h = fn[:, [0, 2]]; h = h * np.sign((h @ h[0])[:, None] + 1e-9); h = h.sum(0); along = h / max(np.linalg.norm(h), 1e-9)
+            h = fn[np.abs(fn[:, 1]) < 0.5][:, [0, 2]]
+            if len(h) and np.linalg.norm(h[0]) > 1e-6:
+                h = h * np.sign((h @ h[0])[:, None] + 1e-9); h = h.sum(0); along = h / max(np.linalg.norm(h), 1e-9)
         across = np.array([-along[1], along[0]]); ext = np.array([np.ptp(pr[:, 0]) if False else float(np.ptp((xz - c) @ across)), float(np.ptp((xz - c) @ along))])
     return {'c': c, 'along': along, 'width': float(ext[0]), 'y': ycen, 'known': known}
 
@@ -163,7 +165,11 @@ def pack(track, src_root, outdir):
     for nm in track.get('solid', []):
         if nm in kinds: kinds[nm] = 'road'
     solid = set(track.get('solid', []))
-    st = find_start(tris, kinds, mats, track.get('start'), track.get('start_uv'))
+    tris_st = tris
+    if track.get('start_near') and track.get('scale'):
+        _v = np.concatenate([t[1] for t in tris]); _mn = np.percentile(_v, 0.5, axis=0); _mx = np.percentile(_v, 99.5, axis=0); _o = np.array([(_mn[0] + _mx[0]) / 2, float(np.percentile(_v[:, 1], 1)), (_mn[2] + _mx[2]) / 2]); nx, nz, nr = track['start_near']
+        tris_st = [t for t in tris if math.hypot((t[1].mean(0)[0] - _o[0]) * track['scale'] - nx, (t[1].mean(0)[2] - _o[2]) * track['scale'] - nz) < nr]
+    st = find_start(tris_st, kinds, mats, track.get('start'), track.get('start_uv'))
     # escala
     sc = track.get('scale')
     if not sc:
@@ -288,6 +294,10 @@ def find_spawn(roadtris, st, bmin, bmax):
             rf = run(c[0], c[2], a0); rb = run(c[0], c[2], a0 + math.pi)
             best = (rf, a0) if not (rf < 6 and rb > rf + 6) else (rb, a0 + math.pi)
         yaw = best[1]
+        if st.get('refine'):
+            r0 = run(c[0], c[2], yaw); cand = [(run(c[0], c[2], yaw + d * math.pi / 180), -abs(d), d) for d in range(-40, 41, 5)]
+            mx = max(cand)
+            if mx[0] >= r0 + 2: yaw = yaw + mx[2] * math.pi / 180
         for off in (7.0, 5.0, 3.0, 1.5, 0.0, -2.0, -4.0):
             px = c[0] - math.sin(yaw) * off; pz = c[2] - math.cos(yaw) * off
             if all((int((px + dx) // cell), int((pz + dz) // cell)) in cg for dx in (-2, 2) for dz in (-2, 2)): break
@@ -339,7 +349,7 @@ def main():
         out = os.path.join(ROOT, 'assets', 'tracks', tr['id']); shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
         print('==', tr['id']); man, W, roadtris, st, kinds = pack(tr, src, out)
         bmin = np.array(man['bounds'][:3]); bmax = np.array(man['bounds'][3:])
-        spawn = find_spawn(roadtris, ({'c': st['c'], 'along': st['along'], 'known': st.get('known')} if st else None), bmin, bmax) if roadtris else {'pos': [0, 2, 0], 'yaw': 0, 'run': 50}
+        spawn = find_spawn(roadtris, ({'c': st['c'], 'along': st['along'], 'known': st.get('known'), 'refine': tr.get('refine')} if st else None), bmin, bmax) if roadtris else {'pos': [0, 2, 0], 'yaw': 0, 'run': 50}
         man['spawn'] = spawn
         # geometria para o minimapa
         geo = []

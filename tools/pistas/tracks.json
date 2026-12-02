@@ -17,7 +17,15 @@
     "lambert375",
     "lambert356"
    ],
-   "nobound": true
+   "nobound": true,
+   "start": [
+    "lambert376"
+   ],
+   "start_near": [
+    52,
+    145,
+    14
+   ]
   },
   {
    "id": "bowser-castle",
@@ -67,6 +75,14 @@
    "scale": 1.13675,
    "solid": [
     "lambert238"
+   ],
+   "start": [
+    "lambert233"
+   ],
+   "start_near": [
+    78,
+    -101,
+    14
    ]
   },
   {
@@ -101,7 +117,8 @@
    "scale": 0.8847,
    "start": [
     "lambert206"
-   ]
+   ],
+   "refine": true
   },
   {
    "id": "gcn-mushroom-bridge",
@@ -152,14 +169,30 @@
    "obj": "N64 Frappe Snowland/old_frappe_64.obj",
    "sky": "N64 Frappe Snowland/old_frappe_64_V.obj",
    "env": "snow",
-   "scale": 1.27068
+   "scale": 1.27068,
+   "start": [
+    "test_lambert220"
+   ],
+   "start_near": [
+    16,
+    30,
+    14
+   ]
   },
   {
    "id": "peach-gardens",
    "nome": "Peach Gardens",
    "dir": "Peach_Gardens",
    "obj": "Peach Garden.obj",
-   "scale": 1.38206
+   "scale": 1.38206,
+   "start": [
+    "mariokart"
+   ],
+   "start_near": [
+    0,
+    -111,
+    16
+   ]
   },
   {
    "id": "rainbow-road",
@@ -215,7 +248,11 @@
    "dir": "Shroom_Ridge",
    "obj": "ridge_course/Ridge.obj",
    "sky": "ridge_course/RidgeV.obj",
-   "scale": 1.11315
+   "scale": 1.11315,
+   "solid": [
+    "nr_128_256",
+    "nr_64_512"
+   ]
   },
   {
    "id": "yoshi-falls",
@@ -249,6 +286,13 @@
     "lambert329",
     "lambert330",
     "lambert238"
+   ],
+   "start": [
+    "lambert329"
+   ],
+   "start_uv": [
+    0.6,
+    0.85
    ]
   },
   {
@@ -261,9 +305,21 @@
    "scale": 0.81289,
    "solid": [
     "pin_rail1",
-    "pin_tesuri1"
+    "pin_tesuri1",
+    "pin_kanban1",
+    "pin_kanban2",
+    "b_glass",
+    "pin_center1"
    ],
-   "nobound": true
+   "nobound": true,
+   "start": [
+    "pin_flag1"
+   ],
+   "start_near": [
+    62,
+    165,
+    16
+   ]
   }
  ]
 }
