@@ -1,0 +1,194 @@
+{
+ "fonte": "2014_mini_cooper_s_f56.glb",
+ "escala_unidade": 100.0,
+ "rotacao_90": false,
+ "girado_180": false,
+ "ilhas": 1363,
+ "wheel_candidates": 4,
+ "raio_pneu": 0.3113,
+ "bitola": 1.484,
+ "entre_eixos": 2.5,
+ "deslocamento": [
+  -0.0,
+  0.0174,
+  0.08
+ ],
+ "partes_ocultas": [
+  "SMini_CooperSElite_2014EngineA_Material1"
+ ],
+ "triangulos_ocultos": 13186,
+ "roda_tris": {
+  "pneu": 7036,
+  "aro": 10208
+ },
+ "pintura": [
+  {
+   "material": "Paint",
+   "zona": "Carroceria",
+   "area_pct": 20.0
+  },
+  {
+   "material": "carP_2",
+   "zona": "Teto",
+   "area_pct": 4.3
+  }
+ ],
+ "verificacao_bbox_erro_m": 4e-05,
+ "comprimento": 3.856,
+ "largura": 1.931,
+ "altura": 1.422,
+ "triangulos_corpo": 98020,
+ "triangulos_rodas": 17244,
+ "vertices": 92139,
+ "bytes_wasm": 2165828,
+ "bytes_texturas": 316614,
+ "prims": 29,
+ "luzes": [
+  {
+   "material": "CalliperGloss",
+   "tipo": [
+    "-"
+   ],
+   "motivo": "-"
+  },
+  {
+   "material": "phong3",
+   "tipo": [
+    "-"
+   ],
+   "motivo": "-"
+  },
+  {
+   "material": "Base",
+   "tipo": [
+    "-"
+   ],
+   "motivo": "-"
+  },
+  {
+   "material": "Coloured",
+   "tipo": [
+    "-"
+   ],
+   "motivo": "-"
+  },
+  {
+   "material": "Paint",
+   "tipo": [
+    "-"
+   ],
+   "motivo": "-"
+  },
+  {
+   "material": "carP_2",
+   "tipo": [
+    "-"
+   ],
+   "motivo": "-"
+  },
+  {
+   "material": "Window",
+   "tipo": [
+    "nolight"
+   ],
+   "motivo": "vidro/lente sem luz propria"
+  },
+  {
+   "material": "red_glass",
+   "tipo": [
+    "brake"
+   ],
+   "motivo": "vidro vermelho na traseira"
+  },
+  {
+   "material": "glass_light",
+   "tipo": [
+    "nolight"
+   ],
+   "motivo": "vidro/lente sem luz propria"
+  },
+  {
+   "material": "Grille2A",
+   "tipo": [
+    "-"
+   ],
+   "motivo": "-"
+  },
+  {
+   "material": "Grille4A",
+   "tipo": [
+    "-"
+   ],
+   "motivo": "-"
+  },
+  {
+   "material": "Grille5A",
+   "tipo": [
+    "-"
+   ],
+   "motivo": "-"
+  },
+  {
+   "material": "InteriorTillingColourZoneA",
+   "tipo": [
+    "-"
+   ],
+   "motivo": "-"
+  },
+  {
+   "material": "BadgeA",
+   "tipo": [
+    "nolight"
+   ],
+   "motivo": "nome de peca que nao acende"
+  },
+  {
+   "material": "ManufacturerPlateA",
+   "tipo": [
+    "nolight"
+   ],
+   "motivo": "nome de peca que nao acende"
+  },
+  {
+   "material": "Grille1A",
+   "tipo": [
+    "-"
+   ],
+   "motivo": "-"
+  },
+  {
+   "material": "Grille3A",
+   "tipo": [
+    "-"
+   ],
+   "motivo": "-"
+  },
+  {
+   "material": "InteriorA",
+   "tipo": [
+    "-"
+   ],
+   "motivo": "-"
+  },
+  {
+   "material": "LightA",
+   "tipo": [
+    "lamp"
+   ],
+   "motivo": "atlas de luzes cobrindo frente e traseira (shader separa)"
+  }
+ ],
+ "notas": [
+  "EngineA: transparencia real mantida (blend)",
+  "InteriorTillingColourZoneA: metal 0.56 -> 0.12 (plastico/tecido)",
+  "BadgeA: alfa binario (recorte) -> mask",
+  "InteriorA: alfa binario (recorte) -> mask",
+  "InteriorA: metal 0.66 -> 0.12 (plastico/tecido)"
+ ],
+ "licenca": {
+  "author": "Ddiaz Design (https://sketchfab.com/ddiaz-design)",
+  "license": "CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)",
+  "source": "https://sketchfab.com/3d-models/2014-mini-cooper-s-f56-bec89391257c426d824a8b0434bbcf6b",
+  "title": "2014 Mini Cooper S (F56)"
+ }
+}
