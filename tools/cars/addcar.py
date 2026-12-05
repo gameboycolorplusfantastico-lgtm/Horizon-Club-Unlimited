@@ -288,6 +288,7 @@ def run(glb_path, car_id, meta, out_assets, out_docs, make_preview=True):
     for s in (1.0, 0.01, 100.0, 0.001, 1000.0, 0.0254, 0.1, 10.0):
         if 2.0 <= horiz * s <= 8.5: scale = s; break
     if scale is None: raise SystemExit('Nao consegui descobrir a escala (extensao %.3f). Informe "scale" no .json.' % horiz)
+    if meta.get('realLength'): scale = float(meta['realLength']) / horiz; log('redimensionado ao comprimento real de %.3f m' % float(meta['realLength']))
     if meta.get('scale'): scale = float(meta['scale'])
     rep['escala_unidade'] = scale; log('escala de unidade:', scale)
     for p in prims: p['pos'] = p['pos'] * scale
@@ -511,11 +512,28 @@ def run(glb_path, car_id, meta, out_assets, out_docs, make_preview=True):
         write_report(out_docs, entry, rep, man)
     log('pronto em %.1fs' % (time.time() - t0)); return entry, rep, man
 
+def torque_curve(meta):
+    """gera a curva de torque [[rpm, Nm],...] a partir de cv, torque maximo e rpms (aproximacao honesta, nao dinamometro)"""
+    hp = float(meta['hp']); rmax = float(meta.get('rpmMax', 7000)); rp = float(meta.get('rpmPower', rmax * 0.8)); idle = float(meta.get('idle', 850))
+    w = lambda r: r * 2 * math.pi / 60.0; P = hp * 745.7; Tp = P / w(rp)
+    nm = float(meta.get('nm') or Tp * 1.12); nm = max(nm, Tp); rt = float(meta.get('rpmTorque') or rp * 0.55)
+    if rt >= rp: rt = rp * 0.6
+    pts = [[0, nm * 0.35], [idle, nm * 0.5], [rt * 0.6, nm * 0.85], [rt, nm], [(rt + rp) / 2, (nm + Tp) / 2], [rp, Tp], [rmax - 250, Tp * 0.6], [rmax, 0]]
+    out = []
+    for a, b in pts:   # rpm estritamente crescente
+        if not out or a > out[-1][0] + 50: out.append([int(a), int(round(b))])
+    pts = out
+    return {'torque': pts, 'rpmMax': int(rmax), 'rpmCut': int(rmax - 250), 'idle': int(idle)}
+
 def build_entry(car_id, meta, man, zones, mats, rep, glb_path):
     name, brand, year = guess_names(os.path.basename(glb_path))
     vol = man['length'] * man['width'] * man['height']
     mass = int(meta.get('mass', max(800, min(2600, round(vol * 130, -1)))))
     params = {'mass': mass, 'susp': meta.get('susp', 'sport')}
+    dr = str(meta.get('drive', '')).upper()
+    if dr == 'FWD': params['fwd'] = True
+    elif dr == 'AWD': params['awd'] = True
+    if meta.get('hp') and 'torque' not in meta: params.update(torque_curve(meta))
     for k in ('awd', 'fwd', 'torque', 'rpmMax', 'rpmCut', 'idle', 'vMax', 'gears', 'final', 'shiftUp', 'shiftDn', 'steerMax', 'cdA', 'brakeT', 'offroad'): 
         if k in meta: params[k] = meta[k]
     if isinstance(meta.get('params'), dict): params.update(meta['params'])

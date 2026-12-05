@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha do carro · Horizon Club Unlimited</title>
+<style>
+:root { color-scheme: light dark; --bg:#f4f5f7; --card:#fff; --tx:#16181d; --mut:#6a7080; --ac:#e5461f; --bd:#d9dce3; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1115; --card:#181b21; --tx:#eceef2; --mut:#8e95a5; --bd:#2a2f39; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--tx); font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; padding:14px; max-width:760px; margin-inline:auto; }
+h1 { font-size:20px; margin:4px 0 2px; } h2 { font-size:15px; margin:0 0 10px; }
+.sub { color:var(--mut); margin:0 0 14px; font-size:13px; }
+.card { background:var(--card); border:1px solid var(--bd); border-radius:14px; padding:14px; margin-bottom:12px; }
+label { display:block; font-size:12px; color:var(--mut); margin:8px 0 3px; }
+input, select, textarea { width:100%; padding:10px; border-radius:10px; border:1px solid var(--bd); background:transparent; color:var(--tx); font:inherit; }
+textarea { min-height:110px; font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace; }
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+button { padding:11px 14px; border-radius:10px; border:0; background:var(--ac); color:#fff; font:600 14px inherit; cursor:pointer; }
+button.sec { background:transparent; color:var(--tx); border:1px solid var(--bd); }
+.row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.car { display:flex; justify-content:space-between; gap:8px; align-items:center; padding:9px 0; border-bottom:1px solid var(--bd); cursor:pointer; }
+.car:last-child { border-bottom:0; } .car small { color:var(--mut); display:block; }
+.tag { font-size:11px; padding:2px 7px; border-radius:20px; background:var(--bd); } .tag.bad { background:#b3261e; color:#fff; } .tag.ok { background:#1d7a46; color:#fff; }
+.msg { font-size:13px; margin-top:8px; } .msg.err { color:#e0453a; } .msg.ok { color:#2e9e5b; }
+.bar { height:10px; border-radius:6px; background:var(--bd); position:relative; margin-top:6px; } .bar i { position:absolute; left:0; top:0; bottom:0; border-radius:6px; background:var(--ac); }
+.hint { font-size:12px; color:var(--mut); margin-top:6px; }
+</style>
+</head>
+<body>
+<h1>Ficha do carro</h1>
+<p class="sub">Prepara o <b>.json</b> que acompanha o <b>.glb</b> em <code>incoming/cars/</code>. Funciona offline: abra este arquivo no navegador do celular ou do computador.</p>
+
+<div class="card">
+  <h2>1 · Carros</h2>
+  <div class="row" style="margin-top:0">
+    <button class="sec" onclick="document.getElementById('fGlb').click()">Escolher .glb (novos)</button>
+    <button class="sec" onclick="document.getElementById('fReg').click()">Abrir cars.json (lista do jogo)</button>
+  </div>
+  <input type="file" id="fGlb" accept=".glb" multiple hidden>
+  <input type="file" id="fReg" accept=".json" hidden>
+  <div id="list" class="hint">Escolha os .glb que vai adicionar, ou abra <code>assets/cars/cars.json</code> para ver o que já está no jogo (se esta página estiver hospedada junto do repositório, a lista carrega sozinha).</div>
+</div>
+
+<div class="card">
+  <h2>2 · Dados do carro</h2>
+  <div class="g2"><div><label>Nome do modelo</label><input id="name" placeholder="Cooper S"></div><div><label>Marca</label><input id="brand" placeholder="MINI"></div></div>
+  <div class="g3"><div><label>Ano</label><input id="year" type="number" placeholder="2014"></div>
+    <div><label>Classe</label><select id="class"><option>Compacto</option><option>Hot hatch</option><option>Esportivo</option><option>Supercarro</option><option>Muscle</option><option>Sedã</option><option>SUV</option><option>Picape</option><option>Clássico</option><option>Elétrico</option></select></div>
+    <div><label>Tração</label><select id="drive"><option value="">(não informar)</option><option>RWD</option><option>FWD</option><option>AWD</option></select></div></div>
+  <label>Resumo (aparece na lista do jogo)</label><input id="specs" placeholder="2.0 turbo 4 cilindros · 192 cv">
+  <div class="g3"><div><label>Potência (cv)</label><input id="hp" type="number"></div><div><label>Torque máx. (Nm)</label><input id="nm" type="number"></div><div><label>Peso (kg)</label><input id="mass" type="number"></div></div>
+  <div class="g3"><div><label>Rotação máx. (rpm)</label><input id="rpmMax" type="number" placeholder="6800"></div><div><label>rpm da potência máx.</label><input id="rpmPower" type="number" placeholder="5000"></div><div><label>rpm do torque máx.</label><input id="rpmTorque" type="number" placeholder="1400"></div></div>
+  <div class="g2"><div><label>Cilindros</label><input id="cyl" type="number" placeholder="4"></div><div><label>Comprimento real (m)</label><input id="realLength" type="number" step="0.01" placeholder="3.85"></div></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input id="useReal" type="checkbox" style="width:auto"> Redimensionar o modelo para o comprimento real (se não marcar, usa a escala do arquivo)</label>
+  <div id="cmp" class="hint"></div>
+  <label>Cores oficiais (uma por linha: Nome #hex) — opcional</label>
+  <textarea id="colors" style="min-height:70px" placeholder="Chili Red #b3121f&#10;Pepper White #f2f2f0"></textarea>
+</div>
+
+<div class="card">
+  <h2>3 · Prompt para pedir os dados a uma IA</h2>
+  <p class="hint" style="margin-top:0">Preencha ao menos marca, modelo e ano. Copie o prompt, cole em qualquer IA (ou em mim) e cole a resposta no passo 4.</p>
+  <textarea id="prompt" readonly></textarea>
+  <div class="row"><button onclick="copy('prompt')">Copiar prompt</button></div>
+</div>
+
+<div class="card">
+  <h2>4 · Colar a resposta da IA</h2>
+  <textarea id="paste" placeholder='Cole aqui o JSON que a IA devolveu'></textarea>
+  <div class="row"><button class="sec" onclick="applyPaste()">Preencher a ficha</button></div>
+  <div id="pmsg" class="msg"></div>
+</div>
+
+<div class="card">
+  <h2>5 · Arquivo para o GitHub</h2>
+  <div id="fname" class="hint" style="margin-top:0"></div>
+  <textarea id="out" readonly></textarea>
+  <div id="warn" class="msg err"></div>
+  <div class="row"><button onclick="download()">Baixar .json</button><button class="sec" onclick="copy('out')">Copiar</button></div>
+  <p class="hint">Suba o .json <b>com o mesmo nome do .glb</b> na pasta <code>incoming/cars/</code>. Os dados são do que você informar: a ferramenta só converte, não confere a ficha técnica.</p>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const MINI_LEN = 3.85;
+let glbBase = '';   // nome-base do .glb escolhido
+const FIELDS = ['name','brand','year','class','drive','specs','hp','nm','mass','rpmMax','rpmPower','rpmTorque','cyl','realLength'];
+
+function guess(stem) {
+  let s = stem.replace(/\.glb$/i, '').replace(/[_\-]+/g, ' ').trim(), year = '';
+  const m = s.match(/\b(19|20)\d\d\b/); if (m) { year = m[0]; s = (s.slice(0, m.index) + s.slice(m.index + 4)).trim(); }
+  s = s.replace(/\b(free|model|3d|lowpoly|low poly|obj|fbx|glb|sketchfab)\b/gi, '').replace(/\s+/g, ' ').trim();
+  const w = s.split(' ').filter(Boolean).map((x) => x.length > 3 ? x[0].toUpperCase() + x.slice(1) : x.toUpperCase());
+  return { brand: w[0] || '', name: w.slice(1).join(' '), year };
+}
+function load(o) {
+  for (const k of FIELDS) if (o[k] !== undefined && o[k] !== null) $(k).value = o[k];
+  if (Array.isArray(o.colors)) $('colors').value = o.colors.map((c) => c.name + ' ' + c.hex).join('\n');
+  refresh();
+}
+function colorsFromText() {
+  return $('colors').value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const m = l.match(/^(.*?)\s*(#[0-9a-fA-F]{6})$/); return m ? { name: m[1] || m[2], hex: m[2] } : null; }).filter(Boolean);
+}
+function build() {
+  const o = {};
+  const num = (k) => { const v = parseFloat($(k).value); return isFinite(v) ? v : undefined; };
+  if ($('name').value.trim()) o.name = $('name').value.trim();
+  if ($('brand').value.trim()) o.brand = $('brand').value.trim();
+  if (num('year')) o.year = Math.round(num('year'));
+  o.class = $('class').value;
+  if ($('drive').value) o.drive = $('drive').value;
+  if ($('specs').value.trim()) o.specs = $('specs').value.trim();
+  for (const k of ['hp','nm','mass','rpmMax','rpmPower','rpmTorque']) if (num(k)) o[k] = num(k);
+  if (num('cyl')) o.cyl = Math.round(num('cyl'));
+  if ($('useReal').checked && num('realLength')) o.realLength = num('realLength');
+  const c = colorsFromText(); if (c.length) o.colors = c;
+  return o;
+}
+function warns(o) {
+  const w = [];
+  if (!o.name || !o.brand) w.push('Faltam marca e/ou modelo.');
+  if (!o.year) w.push('Sem ano (opcional, mas ajuda).');
+  if (!o.drive) w.push('Sem tração: o jogo vai usar traseira.');
+  if (!o.hp) w.push('Sem potência: o carro usa a curva de motor padrão.');
+  if (!o.mass) w.push('Sem peso: será estimado pelo tamanho do modelo.');
+  if (o.hp && o.mass && o.hp / o.mass * 1000 > 700) w.push('Relação potência/peso muito alta — confira cv e kg.');
+  if (o.hp && o.mass && o.hp / o.mass * 1000 < 40) w.push('Relação potência/peso muito baixa — confira cv e kg.');
+  if (o.rpmPower && o.rpmMax && o.rpmPower >= o.rpmMax) w.push('A rotação da potência máxima deve ser menor que a rotação máxima.');
+  return w;
+}
+function refresh() {
+  const o = build();
+  $('out').value = JSON.stringify(o, null, 1);
+  $('warn').textContent = warns(o).join(' ');
+  $('fname').innerHTML = 'Salve como <b>' + (glbBase || 'nome-do-arquivo') + '.json</b> (mesmo nome do .glb).';
+  const q = [o.year, o.brand, o.name].filter(Boolean).join(' ') || '[ANO MARCA MODELO]';
+  $('prompt').value =
+`Preciso da ficha técnica REAL do ${q} (versão de fábrica mais comum, mercado europeu/americano) para configurar um jogo de corrida.
+Responda SOMENTE com um JSON válido, sem texto antes ou depois, neste formato (números sem unidade):
+{
+ "year": 0, "brand": "", "name": "",
+ "class": "Compacto | Hot hatch | Esportivo | Supercarro | Muscle | Sedã | SUV | Picape | Clássico | Elétrico",
+ "drive": "RWD | FWD | AWD",
+ "specs": "resumo curto, ex.: 2.0 turbo 4 cilindros · 192 cv",
+ "hp": 0, "nm": 0, "mass": 0,
+ "rpmMax": 0, "rpmPower": 0, "rpmTorque": 0,
+ "cyl": 0, "realLength": 0.0,
+ "colors": [{"name": "", "hex": "#rrggbb"}],
+ "observacoes": "o que você não tem certeza"
+}
+Regras: hp em cavalos métricos (cv); nm = torque máximo em N·m; mass = peso em ordem de marcha em kg; rpmPower = rpm em que a potência máxima é atingida; rpmTorque = rpm em que o torque máximo começa; realLength = comprimento em metros; colors = cores oficiais de fábrica (até 8, hex aproximado). Se não souber um valor, use null e explique em "observacoes". Não invente números.`;
+  const mm = parseFloat($('realLength').value);
+  $('cmp').textContent = ''; 
+  if (isFinite(mm) && mm > 0) { const r = mm / MINI_LEN; $('cmp').innerHTML = 'Comparado ao Mini Cooper (3,85 m): <b>' + (r >= 1 ? '+' : '') + Math.round((r - 1) * 100) + '%</b><div class="bar"><i style="width:' + Math.min(100, r * 50) + '%"></i></div>'; }
+}
+function applyPaste() {
+  const t = $('paste').value.trim(), msg = $('pmsg'); msg.className = 'msg';
+  try {
+    const m = t.match(/\{[\s\S]*\}/); if (!m) throw new Error('não achei um JSON na resposta');
+    const o = JSON.parse(m[0]); const clean = {};
+    for (const k of FIELDS) if (o[k] !== undefined && o[k] !== null && o[k] !== 0 && o[k] !== '') clean[k] = o[k];
+    if (Array.isArray(o.colors)) clean.colors = o.colors.filter((c) => c && c.name && /^#[0-9a-f]{6}$/i.test(c.hex || ''));
+    if (clean.drive) clean.drive = String(clean.drive).toUpperCase().replace(/[^A-Z]/g, '').replace('FWD', 'FWD');
+    if (!['RWD','FWD','AWD',''].includes(clean.drive || '')) delete clean.drive;
+    load(clean);
+    msg.classList.add('ok'); msg.textContent = 'Ficha preenchida' + (o.observacoes ? '. A IA avisou: ' + o.observacoes : '.') + ' Confira os valores antes de baixar.';
+  } catch (e) { msg.classList.add('err'); msg.textContent = 'Não consegui ler: ' + e.message; }
+}
+function copy(id) { const el = $(id); el.select(); try { navigator.clipboard.writeText(el.value); } catch (e) { document.execCommand('copy'); } }
+function download() {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('out').value], { type: 'application/json' }));
+  a.download = (glbBase || 'carro') + '.json'; a.click();
+}
+function pick(stem, extra) { glbBase = stem; const g = guess(stem); load(Object.assign({ brand: g.brand, name: g.name, year: g.year }, extra || {})); window.scrollTo({ top: $('name').offsetTop - 80, behavior: 'smooth' }); }
+$('fGlb').onchange = (e) => {
+  const fs = [...e.target.files]; if (!fs.length) return;
+  $('list').innerHTML = fs.map((f, i) => { const g = guess(f.name); return '<div class="car" data-i="' + i + '"><div>' + [g.brand, g.name].join(' ') + '<small>' + f.name + ' · ' + (f.size / 1e6).toFixed(1) + ' MB' + (g.year ? ' · ' + g.year : '') + '</small></div><span class="tag">preencher</span></div>'; }).join('');
+  $('list').querySelectorAll('.car').forEach((el) => el.onclick = () => pick(fs[+el.dataset.i].name.replace(/\.glb$/i, '')));
+  pick(fs[0].name.replace(/\.glb$/i, ''));
+};
+function showReg(reg) {
+  const cars = reg.cars || [];
+  $('list').innerHTML = cars.map((c, i) => '<div class="car" data-i="' + i + '"><div>' + (c.brand || '') + ' ' + c.name + (c.year ? ' · ' + c.year : '') + '<small>' + (c.specs || c.class || '') + ' · id: ' + c.id + '</small></div>' + (c.blocked ? '<span class="tag bad">bloqueado</span>' : '<span class="tag ok">ativo</span>') + '</div>').join('') || 'cars.json vazio.';
+  $('list').querySelectorAll('.car').forEach((el) => el.onclick = () => { const c = cars[+el.dataset.i], p = c.params || {}; glbBase = c.id; load({ name: c.name, brand: c.brand, year: c.year, class: c.class, specs: c.specs, mass: p.mass, drive: p.awd ? 'AWD' : p.fwd ? 'FWD' : 'RWD', cyl: c.cyl, colors: c.paint && c.paint.colors }); });
+}
+$('fReg').onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { try { showReg(JSON.parse(t)); } catch (err) { $('list').textContent = 'cars.json inválido.'; } }); };
+for (const k of FIELDS.concat(['colors','useReal'])) $(k).addEventListener('input', refresh);
+fetch('../../assets/cars/cars.json').then((r) => r.ok ? r.json() : null).then((r) => r && showReg(r)).catch(() => {});
+refresh();
+</script>
+</body>
+</html>

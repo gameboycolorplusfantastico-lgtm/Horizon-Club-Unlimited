@@ -1,17 +1,17 @@
 {
  "fonte": "2014_mini_cooper_s_f56.glb",
- "escala_unidade": 100.0,
+ "escala_unidade": 99.84046345938832,
  "rotacao_90": false,
  "girado_180": false,
  "ilhas": 1363,
  "wheel_candidates": 4,
- "raio_pneu": 0.3113,
- "bitola": 1.484,
- "entre_eixos": 2.5,
+ "raio_pneu": 0.3108,
+ "bitola": 1.481,
+ "entre_eixos": 2.496,
  "deslocamento": [
   -0.0,
   0.0174,
-  0.08
+  0.0799
  ],
  "partes_ocultas": [
   "SMini_CooperSElite_2014EngineA_Material1"
@@ -33,10 +33,10 @@
    "area_pct": 4.3
   }
  ],
- "verificacao_bbox_erro_m": 4e-05,
- "comprimento": 3.856,
- "largura": 1.931,
- "altura": 1.422,
+ "verificacao_bbox_erro_m": 5e-05,
+ "comprimento": 3.85,
+ "largura": 1.928,
+ "altura": 1.42,
  "triangulos_corpo": 98020,
  "triangulos_rodas": 17244,
  "vertices": 92139,

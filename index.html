@@ -3232,7 +3232,7 @@ window.Niko = Niko;
 // - fetch() de qualquer arquivo de assets/ passa primeiro pelo cache (inclusive carros, capas, NPCs, tráfego).
 // - Quando o manifest muda (nova atualização do jogo) o cache antigo é apagado sozinho.
 const Preload = (() => {
-  const NAME = 'hcu-assets-miami', LSK = 'hcu-assets-ver-miami';
+  const NAME = 'hcu-assets-miami2', LSK = 'hcu-assets-ver-miami2';
   const okCache = typeof caches !== 'undefined';
   const orig = window.fetch.bind(window);
   let man = null, running = null, skipRes = null;
@@ -3242,11 +3242,11 @@ const Preload = (() => {
       const s = typeof u === 'string' ? u : (u && u.url); if (!s) return null;
       const a = new URL(s, location.href); if (a.origin !== location.origin) return null;
       const i = a.pathname.indexOf('/assets/'); if (i < 0) return null; const p = a.pathname.slice(i + 1);
-      return /^assets\/(radio\/|manifest\.json|cars\/cars\.json)/.test(p) ? null : p;
+      return /^assets\/(radio\/|manifest\.json|city\.json|cars\/cars\.json)/.test(p) ? null : p;
     } catch (e) { return null; }
   }
   window.fetch = function (u, o) {
-    const p = rel(u); if (!p || !okCache || (o && ((o.method && o.method !== 'GET') || o.headers))) return orig(u, o);
+    const p = rel(u); if (p && /^assets\/(niko|npc)\//.test(p)) return Promise.resolve(new Response(null, { status: 404 })); if (!p || !okCache || (o && ((o.method && o.method !== 'GET') || o.headers))) return orig(u, o);
     return caches.open(NAME).then((c) => c.match(p).then((h) => h || orig(u, o).then((r) => { if (r.ok && r.status === 200) c.put(p, r.clone()).catch(() => {}); return r; }))).catch(() => orig(u, o));
   };
   async function init() {
@@ -3280,7 +3280,8 @@ const Preload = (() => {
       if (!man || !okCache) { state.stage = 'done'; state.ess = true; onProgress && onProgress(state); return; }
       const c = await caches.open(NAME);
       let blk = []; try { const rg = await orig('assets/cars/cars.json', { cache: 'no-store' }).then((r) => r.json()); blk = (rg.cars || []).filter((c) => c.blocked).map((c) => 'assets/cars/' + c.dir + '/'); } catch (e) {}
-      const list = man.files.filter((f) => !/(^|\/)niko\//.test(f[0]) && !blk.some((b) => f[0].indexOf(b) === 0)).map((f) => ({ p: f[0], b: f[1], k: prio(f[0], carDir) })).sort((a, b) => a.k - b.k);
+      const DENY = /^assets\/(niko\/|npc\/|props\.|traffic\.|map_full|tex\/(?!miami\/))/; // conteudo nao usado (Niko, NPC/trafego, props e texturas da cidade antiga)
+      const list = man.files.filter((f) => !DENY.test(f[0]) && !blk.some((b) => f[0].indexOf(b) === 0)).map((f) => ({ p: f[0], b: f[1], k: prio(f[0], carDir) })).sort((a, b) => a.k - b.k);
       state.total = list.reduce((s, f) => s + f.b, 0) || 1; state.files = list.length; state.stage = 'run';
       const essTotal = list.filter((f) => f.k === 0).length; let essDone = 0, i = 0;
       const next = async () => {
@@ -3770,7 +3771,7 @@ const Traffic = (() => {
     if (typeof Preload !== 'undefined' && typeof Hub !== 'undefined') await Preload.run((s) => Hub.dl(s), first.dir); // baixa TODOS os arquivos (fica salvo no navegador)
     let gotC = 0, gotK = 0; const upd = () => setProg(0.04 + 0.5 * Math.min(1, (gotC + gotK) / (1.91e7 + (first.bytes || 4e6))), 'Baixando mapa e carro…');
     const [cm, cb, kk] = await Promise.all([
-      fetch('assets/city.json?v=miami').then((r) => r.json()), fetchBuf('assets/city.wasm?v=miami', (g) => { gotC = g; upd(); }),
+      fetch('assets/city.json?v=miami2').then((r) => r.json()), fetchBuf('assets/city.wasm?v=miami2', (g) => { gotC = g; upd(); }),
       fetchCar(first, (g) => { gotK = g; upd(); }),
     ]);
     city = cm; setProg(0.56, 'Carregando texturas…'); await tick();
@@ -4043,7 +4044,7 @@ const Traffic = (() => {
       if (veh.impact > 3.5) { Sound.crash(veh.impact); Input.rumble(veh.impact / 20, 180); shake = Math.min(1.6, veh.impact / 9); if (veh.impact > 8) toast('Batida!', 700); }
       veh.impact = 0;
       let sk = 0; for (const w of veh.wheels) if (w.ground) sk = Math.max(sk, w.skid); skidAmt += (sk - skidAmt) * Math.min(1, 10 * dt);
-      if (veh.floatT > 3.4 || veh.p[1] < -4) { veh.respawn(true); toast('Caiu na água · voltando para a rua', 2200); }
+      if (veh.floatT > 3.4 || veh.p[1] < (getWaterY() > -1e4 ? getWaterY() - 4 : -4)) { veh.respawn(true); toast('Caiu na água · voltando para a rua', 2200); }
       if (veh.p[1] < -60 || (!city.track && city.bounds ? (veh.p[0] < city.bounds[0] - 250 || veh.p[0] > city.bounds[3] + 250 || veh.p[2] < city.bounds[2] - 250 || veh.p[2] > city.bounds[5] + 250) : (veh.p[0] < -300 || veh.p[0] > 2700 || veh.p[2] > 400 || veh.p[2] < -3500))) { veh.respawn(true); toast('Fora do mapa · voltando para a rua', 2200); }
       if (veh.flipT > 3) { veh.respawn(false); toast('Carro desvirado', 1200); }
       if ((inp.throttle > 0.5 || inp.brake > 0.5) && veh.speed < 0.7 && veh.onGround) { stuckT += dt; if (stuckT > 5) { toast('Preso? R desvira o carro, T volta para a rua', 3500); stuckT = -6; } } else if (stuckT > 0) stuckT = 0;
