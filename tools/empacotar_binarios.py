@@ -48,9 +48,17 @@ def main():
         n += 1
         with open(os.path.join(saida, '%s.zip.b64.part%03d' % (nome, n)), 'w') as fh:
             fh.write(b64[i:i + PART] + '\n')
+    # gatilho do robo: qualquer mudanca em tools/specs_manual.json dispara o
+    # workflow que roda processar_novos_carros.py. Alterna a quebra de linha
+    # final (nao muda o JSON) para o push sempre incluir esse arquivo.
+    specs = os.path.join(ROOT, 'tools', 'specs_manual.json')
+    if os.path.exists(specs):
+        conteudo = open(specs, encoding='utf-8').read()
+        open(specs, 'w', encoding='utf-8').write(
+            conteudo[:-1] if conteudo.endswith('\n') else conteudo + '\n')
     print('%d arquivos -> zip %.2f MB -> %d partes em zips-base64/ (%.2f MB de texto)'
           % (len(arquivos), len(dados) / 1e6, n, len(b64) / 1e6))
-    print('Agora commite/pushe a pasta zips-base64/ — a action faz o resto.')
+    print('Agora commite/pushe zips-base64/ + tools/specs_manual.json — o robo faz o resto.')
 
 if __name__ == '__main__':
     main()
