@@ -13,11 +13,20 @@ print('index.html', len(t) // 1024, 'KB')
 
 # lista de arquivos para a tela de carregamento baixar tudo (assets/manifest.json). As musicas do radio ficam de fora (tocam sob demanda).
 import json, hashlib
+# carros fora do catalogo (assets/cars/cars.json) nao entram no download inicial:
+# a pasta continua no repo, mas so baixa quando o carro volta para o catalogo.
+try:
+    _cars = json.load(open(root + '/assets/cars/cars.json', encoding='utf-8'))['cars']
+    _car_dirs = set(c.get('dir') or c['id'] for c in _cars)
+except Exception:
+    _car_dirs = None
 fl = []
 for dp, dn, fn in os.walk(root + '/assets'):
     for f in sorted(fn):
         p = os.path.join(dp, f); rel = os.path.relpath(p, root).replace(os.sep, '/')
         if rel.startswith('assets/radio/') or rel.startswith('assets/tracks/') or rel == 'assets/manifest.json' or f.endswith(('.md', '.txt')): continue
+        if _car_dirs is not None and rel.startswith('assets/cars/') and rel != 'assets/cars/cars.json':
+            if rel.split('/')[2] not in _car_dirs: continue
         fl.append([rel, os.path.getsize(p)])
 fl.sort()
 ver = hashlib.md5(json.dumps(fl).encode()).hexdigest()[:10]

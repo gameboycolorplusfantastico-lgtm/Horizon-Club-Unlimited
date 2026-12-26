@@ -82,9 +82,41 @@ void main(){
   o = vec4(tonemap(col), t.a);
 }`;
 const FS_SEA = FS_WORLD.replace('in vec3 v_wp; in vec3 v_n; in vec2 v_uv; in vec2 v_uv1;', 'in vec3 v_wp; in vec3 v_n; in vec2 v_uv; in vec2 v_uv1;'); // mesmo fragmento do mundo, com u_water=1
+
+// Carro: igual ao VS_MESH + deformacao de dano por zona (frente/traseira/esquerda/direita, 0..1).
+// u_pivot = posicao da peca no modelo (0 no corpo; pivo nas pecas separaveis), u_box = (meia-largura, altura, meio-comprimento).
+const VS_CAR = `#version 300 es
+precision highp float;
+layout(location=0) in vec4 a_pos; layout(location=1) in vec4 a_nrm; layout(location=2) in vec2 a_uv0; layout(location=3) in vec2 a_uv1;
+uniform mat4 u_vp, u_model; uniform vec3 u_pmin, u_psize, u_pivot, u_box; uniform vec4 u_uvb0, u_uvb1, u_dmg;
+out vec3 v_wp; out vec3 v_n; out vec2 v_uv; out vec2 v_uv1; out float v_lz; out vec3 v_lp; out float v_scratch;
+void main(){
+  vec3 p = u_pmin + a_pos.xyz * u_psize;
+  vec3 q = p + u_pivot; // posicao no modelo inteiro
+  float zn = q.z / max(u_box.z, 0.001), xn = q.x / max(u_box.x, 0.001), yn = q.y / max(u_box.y, 0.001);
+  float hf = smoothstep(0.0, 0.22, yn) * (1. - 0.35 * smoothstep(0.82, 1.05, yn));
+  float fF = smoothstep(0.42, 1.0, zn), fR = smoothstep(0.42, 1.0, -zn);
+  float fL = smoothstep(0.30, 1.0, xn), fRt = smoothstep(0.30, 1.0, -xn);
+  float doorK = 0.45 + 0.55 * exp(-zn * zn * 2.6);
+  vec3 disp = vec3(0.);
+  disp.z -= u_dmg.x * fF * fF * u_box.z * 0.17 * hf;
+  disp.y += u_dmg.x * fF * (1. - fF) * u_box.y * 0.16 * hf;
+  disp.z += u_dmg.y * fR * fR * u_box.z * 0.17 * hf;
+  disp.y += u_dmg.y * fR * (1. - fR) * u_box.y * 0.10 * hf;
+  disp.x -= u_dmg.z * fL * fL * u_box.x * 0.30 * hf * doorK;
+  disp.x += u_dmg.w * fRt * fRt * u_box.x * 0.30 * hf * doorK;
+  float crumple = sin(q.x * 21.0 + q.y * 15.0) * sin(q.z * 17.0 - q.y * 9.0);
+  disp += vec3(crumple * 0.012, crumple * 0.010, crumple * 0.014) * max(max(u_dmg.x * fF, u_dmg.y * fR), max(u_dmg.z * fL, u_dmg.w * fRt));
+  v_scratch = clamp(max(max(u_dmg.x * fF, u_dmg.y * fR), max(u_dmg.z * fL * doorK, u_dmg.w * fRt * doorK)), 0., 1.);
+  p += disp;
+  vec4 wp = u_model * vec4(p, 1.);
+  v_lz = q.z; v_lp = q; v_wp = wp.xyz; v_n = mat3(u_model) * a_nrm.xyz;
+  v_uv = u_uvb0.xy + a_uv0 * (u_uvb0.zw - u_uvb0.xy); v_uv1 = u_uvb1.xy + a_uv1 * (u_uvb1.zw - u_uvb1.xy);
+  gl_Position = u_vp * wp;
+}`;
 const FS_CAR = `#version 300 es
 precision highp float;
-in vec3 v_wp; in vec3 v_n; in vec2 v_uv; in vec2 v_uv1; in float v_lz; in vec3 v_lp;
+in vec3 v_wp; in vec3 v_n; in vec2 v_uv; in vec2 v_uv1; in float v_lz; in vec3 v_lp; in float v_scratch;
 uniform vec3 u_etint; uniform vec4 u_zh[3], u_zt[3]; uniform float u_nzh, u_nzt, u_zhE, u_ztE; // zonas de luz (car.json -> lightZones): brilho por POSICAO no modelo, para carros cujas luzes estao pintadas dentro da textura da carroceria
 uniform sampler2D u_tex; uniform vec4 u_color; uniform vec4 u_paint, u_paint2, u_pref, u_pref2; uniform float u_atest; uniform float u_hasTex, u_metal, u_rough, u_coat, u_emis, u_lamp, u_headE, u_tailE, u_len;
 out vec4 o;
@@ -104,6 +136,7 @@ void main(){
       alb = mix(alb, pc.rgb * clamp(dot(alb, LU) / max(dot(rf, LU), 0.004), 0.55, 1.6), wp); // a razao de brilho mantem o relevo e a sujeira da textura original
     }
   }
+  if (v_scratch > 0.01) { float g = dot(alb, vec3(.2126, .7152, .0722)); alb = mix(alb, vec3(g) * 0.42 + vec3(0.05, 0.045, 0.04), v_scratch * 0.62); }
   vec3 n = normalize(v_n); vec3 V = normalize(u_cam - v_wp); if (dot(n, V) < 0.) n = -n;
   float ndv = max(dot(n, V), 0.); float ndl = max(dot(n, u_sun), 0.);
   vec3 R = reflect(-V, n);
@@ -162,7 +195,7 @@ class Renderer {
     this.planes = new Float64Array(24); this.drawDist = 900; this.time = 0; this.stats = { calls: 0, prims: 0 };
     this.env = { sun: normalize3([-0.55, 0.52, 0.40]), sunCol: [2.5, 1.95, 1.4], zenith: [0.10, 0.26, 0.58], horizon: [0.55, 0.70, 0.88], ground: [0.16, 0.17, 0.19], ambSky: [0.38, 0.50, 0.72], ambGround: [0.24, 0.21, 0.18], exposure: 0.82 };
     this.progs.world = this.prog(VS_MESH, FS_WORLD, ['u_vp', 'u_model', 'u_pmin', 'u_psize', 'u_uvb0', 'u_uvb1', 'u_tex', 'u_ao', 'u_hasAo', 'u_alphaTest', 'u_water', 'u_time', 'u_aoStr']);
-    this.progs.car = this.prog(VS_MESH, FS_CAR, ['u_vp', 'u_model', 'u_pmin', 'u_psize', 'u_uvb0', 'u_uvb1', 'u_tex', 'u_color', 'u_paint', 'u_paint2', 'u_pref', 'u_pref2', 'u_atest', 'u_hasTex', 'u_metal', 'u_rough', 'u_coat', 'u_emis', 'u_etint', 'u_lamp', 'u_headE', 'u_tailE', 'u_len', 'u_zh[0]', 'u_zt[0]', 'u_nzh', 'u_nzt', 'u_zhE', 'u_ztE']);
+    this.progs.car = this.prog(VS_CAR, FS_CAR, ['u_vp', 'u_model', 'u_pmin', 'u_psize', 'u_pivot', 'u_box', 'u_dmg', 'u_uvb0', 'u_uvb1', 'u_tex', 'u_color', 'u_paint', 'u_paint2', 'u_pref', 'u_pref2', 'u_atest', 'u_hasTex', 'u_metal', 'u_rough', 'u_coat', 'u_emis', 'u_etint', 'u_lamp', 'u_headE', 'u_tailE', 'u_len', 'u_zh[0]', 'u_zt[0]', 'u_nzh', 'u_nzt', 'u_zhE', 'u_ztE']);
     this.progs.sky = this.prog(VS_SKY, FS_SKY, ['u_right', 'u_up', 'u_fwd', 'u_tanH', 'u_asp']);
     this.progs.sea = this.prog(VS_SEA, FS_SEA, ['u_vp', 'u_c', 'u_r', 'u_y', 'u_tex', 'u_ao', 'u_hasAo', 'u_alphaTest', 'u_water', 'u_time', 'u_aoStr']);
     this.progs.shad = this.prog(VS_SHAD, FS_SHAD, ['u_vp', 'u_model', 'u_proj', 'u_pmin', 'u_psize', 'u_a']);
@@ -326,6 +359,7 @@ class Renderer {
     if (man.lightsDone) return; man.lightsDone = true; if (man.lights === false) return;
     const L = man.length || 4.49, use = {};
     for (const pr of man.body) { const u = use[pr.m] || (use[pr.m] = { z0: 1e9, z1: -1e9 }); u.z0 = Math.min(u.z0, pr.bb[2]); u.z1 = Math.max(u.z1, pr.bb[5]); }
+    for (const pt of man.parts || []) for (const pr of pt.prims) { const u = use[pr.m] || (use[pr.m] = { z0: 1e9, z1: -1e9 }); u.z0 = Math.min(u.z0, pr.bb[2] + pt.pivot[2]); u.z1 = Math.max(u.z1, pr.bb[5] + pt.pivot[2]); }
     const man2 = man.lightsMap || {}; // opcional: "lightsMap": {"Material.004": "brake", "Material.002": "head"} para carros com materiais sem nome
     man.mats.forEach((m, mi) => {
       const u = use[mi]; if (!u || m.brake || m.head || m.lamp || m.nolight) return;
@@ -352,6 +386,7 @@ class Renderer {
     const h = hint === undefined ? man.paint : hint; if (h === false) return;
     const mats = man.mats, bodyUse = {}, wheelUse = {}; let total = 0;
     for (const pr of man.body) { bodyUse[pr.m] = (bodyUse[pr.m] || 0) + pr.ni; total += pr.ni; }
+    for (const pt of man.parts || []) for (const pr of pt.prims) { bodyUse[pr.m] = (bodyUse[pr.m] || 0) + pr.ni; total += pr.ni; }
     for (const k in man.wheels) for (const pr of man.wheels[k].prims) wheelUse[pr.m] = true; // material que tambem aparece na roda nunca e pintura
     const nm = (m) => (m.name || '').replace(/([a-z0-9])([A-Z])/g, '$1_$2').replace(/[^a-zA-Z0-9]+/g, '_').toLowerCase(); // 'body.001' vira 'body_001'
     const ok = (i) => bodyUse[i] && !wheelUse[i] && mats[i].mode !== 'blend' && !mats[i].brake && !mats[i].head && !mats[i].lamp;
@@ -394,6 +429,7 @@ class Renderer {
   async loadCar(man, buf, texScale, base, paintHint) {
     const vbo = this.uploadBin(buf); man.vbo = vbo; this.classifyLights(man); this.classifyPaint(man, paintHint);
     for (const pr of man.body) this.prepPrim(vbo, pr);
+    for (const pt of man.parts || []) { for (const pr of pt.prims) this.prepPrim(vbo, pr); for (const pr of pt.dam || []) this.prepPrim(vbo, pr); }
     for (const k in man.wheels) for (const pr of man.wheels[k].prims) this.prepPrim(vbo, pr);
     for (const m of man.mats) if (m.tex) {
       const info = m.pz !== undefined && !m.pfix ? {} : null; m.glTex = await this.loadTex((base || 'assets/') + m.tex, true, texScale, info);
@@ -519,13 +555,41 @@ class Renderer {
     }
     return { body, wheels };
   }
+
+  // matriz de uma peca separavel (capo, porta, para-choque...) a partir da matriz do corpo + estado de dano
+  partMatrix(body, part, st) {
+    const pv = part.pivot, rot = M4.ident();
+    let ax = 0, ay = 0;
+    const open = st ? (st.open || 0) : 0;
+    if (part.name === 'bonnet') ax = -open * 0.85;
+    else if (part.name === 'boot') ax = open * 0.72;
+    else if (part.name === 'door_lf' || part.name === 'door_lr') ay = -open * 0.95;
+    else if (part.name === 'door_rf' || part.name === 'door_rr') ay = open * 0.95;
+    if (st && st.tilt) ax += st.tilt;
+    if (st && st.yaw) ay += st.yaw;
+    const Rx = M4.rotX(new Float32Array(16), ax), Ry = M4.rotY(new Float32Array(16), ay);
+    M4.mul(rot, Ry, Rx);
+    const m = new Float32Array(16);
+    for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++)
+      m[c * 4 + r] = body[r] * rot[c * 4] + body[4 + r] * rot[c * 4 + 1] + body[8 + r] * rot[c * 4 + 2];
+    const drop = st ? (st.drop || 0) : 0, fwd = st ? (st.fwd || 0) : 0;
+    for (let r = 0; r < 3; r++)
+      m[12 + r] = body[12 + r] + body[r] * pv[0] + body[4 + r] * (pv[1] - drop) + body[8 + r] * (pv[2] + fwd);
+    m[15] = 1;
+    return m;
+  }
   drawCar(c, blendPass) {
     const gl = this.gl, p = this.progs.car, man = this.car; if (!man) return; gl.useProgram(p.p); this.setEnv(p); gl.uniformMatrix4fv(p.u_vp, false, this.vp); gl.uniform1i(p.u_tex, 0);
     const mm = this.carM || (this.carM = null); const mats = this.carMats(c);
     const LZ = man.lightZones || {}, zh = LZ.head || [], zt = LZ.tail || [], zhA = new Float32Array(12), ztA = new Float32Array(12);
     zh.slice(0, 3).forEach((z, i) => zhA.set(z, i * 4)); zt.slice(0, 3).forEach((z, i) => ztA.set(z, i * 4));
-    const drawGroup = (prims, model, isBody) => {
+    const dmg = c.damage || null, zones = dmg && dmg.zones ? dmg.zones : [0, 0, 0, 0];
+    gl.uniform3f(p.u_box, (man.width || 1.9) / 2, man.height || 1.45, (man.length || 4.49) / 2);
+    const drawGroup = (prims, model, isBody, pivot, dmgK) => {
       gl.uniformMatrix4fv(p.u_model, false, model);
+      gl.uniform3f(p.u_pivot, pivot ? pivot[0] : 0, pivot ? pivot[1] : 0, pivot ? pivot[2] : 0);
+      const dk = dmgK == null ? 1 : dmgK;
+      gl.uniform4f(p.u_dmg, zones[0] * dk, zones[1] * dk, zones[2] * dk, zones[3] * dk);
       // zonas de luz (so na carroceria): farol sempre aceso, lanterna fraca e forte ao frear
       const hasZ = isBody && (zh.length || zt.length);
       if (hasZ) { gl.uniform4fv(p['u_zh[0]'], zhA); gl.uniform4fv(p['u_zt[0]'], ztA); gl.uniform1f(p.u_zhE, 1.8); gl.uniform1f(p.u_ztE, c.brake > 0.1 ? 2.6 : 0.45); }
@@ -548,8 +612,20 @@ class Renderer {
       }
     };
     if (blendPass) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); } else { gl.disable(gl.BLEND); gl.depthMask(true); }
-    if (!c.hideBody) drawGroup(man.body, mats.body, true);
-    const names = ['FL', 'FR', 'RL', 'RR']; if (!c.hideBody) for (let i = 0; i < 4; i++) drawGroup(man.wheels[names[i]].prims, mats.wheels[i]);
+    if (!c.hideBody) {
+      drawGroup(man.body, mats.body, true);
+      for (const part of man.parts || []) {
+        const st = dmg && dmg.parts ? dmg.parts[part.name] : null;
+        if (st && st.gone) continue;
+        const prims = st && st.dam && part.dam && part.dam.length ? part.dam : part.prims;
+        drawGroup(prims, this.partMatrix(mats.body, part, st), true, part.pivot, st && st.dam ? 0.35 : 1);
+      }
+      if (dmg && dmg.fallen) for (const f of dmg.fallen) {
+        const part = (man.parts || []).find((x) => x.name === f.name);
+        if (part) drawGroup(part.dam && part.dam.length ? part.dam : part.prims, f.M, false, part.pivot, 0);
+      }
+    }
+    const names = ['FL', 'FR', 'RL', 'RR']; if (!c.hideBody) for (let i = 0; i < 4; i++) drawGroup(man.wheels[names[i]].prims, mats.wheels[i], false, null, 0);
     gl.disable(gl.BLEND); gl.depthMask(true);
   }
   // sombra projetada no chao (silhueta real do carro, na direcao do sol). stencil: cada pixel escurece uma vez so. 2 passadas com sol levemente deslocado = borda suave
@@ -566,7 +642,10 @@ class Renderer {
       gl.uniformMatrix4fv(p.u_proj, false, m); gl.uniform1f(p.u_a, alpha);
       gl.clear(gl.STENCIL_BUFFER_BIT); gl.stencilFunc(gl.EQUAL, 0, 0xff); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);
       const draw = (prims, model) => { gl.uniformMatrix4fv(p.u_model, false, model); for (const pr of prims) { const mt = man.mats[pr.m]; if (mt.mode === 'blend') continue; this.drawPrim(p, pr); } };
-      if (!c.hideBodyShadow) draw(man.body, mats.body); const names = ['FL', 'FR', 'RL', 'RR']; for (let i = 0; i < 4; i++) draw(man.wheels[names[i]].prims, mats.wheels[i]);
+      if (!c.hideBodyShadow) { draw(man.body, mats.body); const dmgS = c.damage || null;
+        for (const part of man.parts || []) { const st = dmgS && dmgS.parts ? dmgS.parts[part.name] : null; if (st && st.gone) continue;
+          draw(st && st.dam && part.dam && part.dam.length ? part.dam : part.prims, this.partMatrix(mats.body, part, st)); } }
+      const names = ['FL', 'FR', 'RL', 'RR']; for (let i = 0; i < 4; i++) draw(man.wheels[names[i]].prims, mats.wheels[i]);
     }
     gl.disable(gl.STENCIL_TEST); gl.disable(gl.BLEND); gl.depthMask(true); gl.disable(gl.POLYGON_OFFSET_FILL);
   }

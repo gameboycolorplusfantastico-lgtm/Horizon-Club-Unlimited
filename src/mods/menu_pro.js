@@ -9,7 +9,7 @@
   const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
   const mode = () => (window.__game ? window.__game.mode : 'boot');
   const menuOn = () => !menu.hidden;
-  const garageOpen = () => typeof FH2 !== 'undefined' && FH2.isOpen;
+  const garageOpen = () => typeof Garage !== 'undefined' && Garage.isOpen;
   const hubOn = () => typeof Hub !== 'undefined' && Hub.isActive;
   const now = () => performance.now();
 

@@ -205,7 +205,8 @@ const Traffic = (() => {
           p[0] += nx * pen * 0.5; p[2] += nz * pen * 0.5; c.kx -= nx * pen * 0.35; c.kz -= nz * pen * 0.35;
           if (rel < 0) {
             const mp = veh.P.mass, mn = c.wmass, j = -(1.18) * rel / (1 / mp + 1 / mn);
-            veh.v[0] += nx * j / mp; veh.v[2] += nz * j / mp; veh.impact = Math.max(veh.impact || 0, -rel);
+            veh.v[0] += nx * j / mp; veh.v[2] += nz * j / mp;
+            if (-rel > (veh.impact || 0)) { veh.impact = -rel; veh.impactInfo = { v: -rel, nx, ny: 0, nz, lx, ly, lz }; }
             if (-rel > 1.5 || c.hit > 0) { c.hit = 1; c.hitT = c.hitT || 0; c.kx -= nx * j / mn * 0.55; c.kz -= nz * j / mn * 0.55; c.spinV = (c.spinV || 0) + (ex * nz - ez * nx > 0 ? 1 : -1) * Math.min(2.2, -rel * 0.12); release(c); }
             else { c.v = Math.max(0, c.v - 2); }
           }

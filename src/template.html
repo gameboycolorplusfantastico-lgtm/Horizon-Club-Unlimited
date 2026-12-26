@@ -31,7 +31,7 @@ button:focus-visible { outline: 2px solid var(--cool); outline-offset: 2px; }
 #rpm { grid-column: 1 / -1; height: 7px; margin-top: 8px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
 #rpmfill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--cool), var(--accent) 70%, var(--hot)); transform-origin: left; transform: scaleX(.1); border-radius: 4px; }
 #rpmfill.red { background: var(--hot); }
-#mmwrap { position: absolute; right: max(0px, env(safe-area-inset-right, 0px)); top: max(0px, env(safe-area-inset-top, 0px)); width: clamp(110px, 20vmin, 168px); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--line); overflow: hidden; background: #0b1628; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+#mmwrap { position: absolute; right: max(0px, env(safe-area-inset-right, 0px)); top: max(0px, env(safe-area-inset-top, 0px)); width: clamp(142px, 24vmin, 216px); aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--line); overflow: hidden; background: #0b1628; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
 #mm { width: 100%; height: 100%; display: block; }
 #mmwrap::after { content: 'N'; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font: 600 10px var(--display); color: var(--dim); opacity: 0; }
 #toast { position: absolute; left: 50%; top: max(8px, env(safe-area-inset-top, 0px)); transform: translate(-50%, -8px); padding: 8px 16px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font: 500 13px/1.3 var(--body); opacity: 0; transition: opacity .2s, transform .2s; max-width: min(88vw, 560px); text-align: center; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
@@ -41,6 +41,11 @@ body:not(.touch) #hint { display: flex; }
 #hint.show { opacity: 1; }
 #hint b { color: var(--fg); font: 600 11px var(--display); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; margin-right: 4px; }
 #dbg { position: absolute; left: 0; top: 0; font: 11px/1.2 ui-monospace, monospace; color: var(--accent); }
+#dmg { position: absolute; left: 0; bottom: 54px; display: grid; gap: 3px; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+#dmg b { font: 700 10px var(--display); letter-spacing: .18em; color: var(--hot); }
+#dmg span { display: block; width: 74px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+#dmg span i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--hot)); }
+#dmg small { font-size: 10px; color: var(--dim); }
 #b-pause { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); pointer-events: auto; display: grid; place-items: center; cursor: pointer; }
 #b-pause svg { width: 18px; height: 18px; fill: var(--fg); }
 
@@ -121,10 +126,11 @@ body.touch #toast { top: 74px; }
     </div>
     <div id="toast" role="status"></div>
     <div id="radio-ui"></div>
-    <div id="hint"><span><b>W A S D</b>dirigir</span><span><b>Espaço</b>freio de mão</span><span><b>C</b>câmera</span><span><b>R</b>desvirar</span><span><b>G</b>câmbio</span><span><b>N</b>rádio</span><span><b>M</b>mapa</span><span><b>E / Q</b>marcha</span><span><b>T</b>voltar à rua</span><span><b>Esc</b>pausa</span></div>
+    <div id="hint"><span><b>W A S D</b>dirigir</span><span><b>Espaço</b>freio de mão</span><span><b>C</b>câmera</span><span><b>R</b>desvirar</span><span><b>G</b>câmbio</span><span><b>N</b>rádio</span><span><b>M</b>mapa</span><span><b>E / Q</b>marcha</span><span><b>T</b>voltar à rua</span><span><b>V</b>reparar</span><span><b>Z</b>zoom do radar</span><span><b>Esc</b>pausa</span></div>
     <button id="b-pause" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
     <div id="tbtns"><button id="b-cam">CAM</button><button id="b-reset">DESV.</button><button id="b-radio">RÁDIO</button></div>
     <div id="dbg"></div>
+    <div id="dmg" hidden aria-label="Dano do carro"></div>
   </div>
   <div id="touch" hidden>
     <div id="t-steer"><i>ESQ</i><i>DIR</i><div id="t-thumb"></div></div>

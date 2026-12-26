@@ -158,7 +158,7 @@ const Hub = (() => {
       return '<button class="fx-tile' + (x.photo !== undefined ? ' photo' : '') + (x.yel ? ' yel' : '') + '" data-i="' + i + '" style="grid-column:' + x.c + ';grid-row:' + x.r + '">' + inner + '</button>';
     }).join('');
     sel = Math.min(selTab[tab] || 0, TABS[tab].tiles.length - 1); mark();
-    const cs = carNow(), FH = typeof FH2 !== 'undefined' ? FH2 : null;
+    const cs = carNow(), FH = typeof Garage !== 'undefined' ? Garage : null;
     $('fx-car').textContent = cs ? cs.name.toUpperCase() : '—';
     try { if (cs && FH) { const st = FH.statsFor(cs); $('fx-cls').textContent = String(st.cls).charAt(0); $('fx-pi').textContent = st.pi; } } catch (e) {}
     hints($('fx-bottom'), bottomItems());
@@ -242,7 +242,7 @@ const Hub = (() => {
   let lastPad = null;
   function loop() {
     requestAnimationFrame(loop); const g = G(); const mode = g ? g.mode : 'boot';
-    const modal = (typeof FH2 !== 'undefined' && FH2.isOpen) || ($('p-opts') && !$('p-opts').hidden);
+    const modal = (typeof Garage !== 'undefined' && Garage.isOpen) || ($('p-opts') && !$('p-opts').hidden);
     const vis = (mode === 'menu' || mode === 'loading' || mode === 'boot' || !g) && !modal;
     if (root.hidden === vis) { root.hidden = !vis; if (vis && state === 'hub') renderHub(); }
     document.body.classList.toggle('hub-on', vis);

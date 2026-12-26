@@ -12,7 +12,9 @@ python3 -m http.server 8000
 
 Depois acesse http://localhost:8000. (Abrir o `index.html` com duplo clique não funciona: o navegador bloqueia o carregamento dos arquivos em `assets/`.)
 
-**Controles:** teclado WASD/setas, Espaço freio de mão, C câmera, R desvira, T volta à rua, Esc pausa. Controle: RT acelera, LT freia/ré, X ou A freio de mão, Y câmera, B desvira, Start pausa. Celular: faixa da esquerda esterça, pedais à direita.
+**Carros:** catálogo data-driven em `assets/cars/cars.json` (garagem estilo FH4, agrupado por marca) — ver `LEIA-ME-CATALOGO-CARROS.md`. Dano visual por zona/peças: `LEIA-ME-DANO.md`. Converter mod de GTA SA (.dff/.txd): `tools/dff2car.py`.
+
+**Controles:** teclado WASD/setas, Espaço freio de mão, C câmera, R desvira, T volta à rua, V repara o dano, Z zoom do radar, M mapa, Esc pausa. Controle: RT acelera, LT freia/ré, X ou A freio de mão, Y câmera, B desvira, Start pausa. Celular: faixa da esquerda esterça, pedais à direita.
 
 ## Estrutura
 
