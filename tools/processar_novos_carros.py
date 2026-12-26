@@ -22,7 +22,7 @@ ATUALIZAR CARROS JA CADASTRADOS (Actions > Adicionar carro a partir de GLB > Run
   Carros com "travado": true em tools/specs_manual.json nunca sao mexidos pela pesquisa automatica.
 Pesquisa gratis e melhor: cadastre o segredo GEMINI_API_KEY (chave gratuita em aistudio.google.com) - veja LEIA-ME-DADOS.md
 """
-import glob, hashlib, json, os, re, subprocess, sys
+import base64, glob, hashlib, io, json, os, re, subprocess, sys, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import specs_reais
 
@@ -120,7 +120,50 @@ def aplicar_manuais():
             print('  [aviso] nao consegui aplicar em', car_id, ':', e)
 
 
+def extrair_binarios_base64():
+    """Binarios sem upload manual: partes zips-base64/<nome>.zip.b64.partNNN
+    (geradas por tools/empacotar_binarios.py) sao remontadas e extraidas na raiz
+    do repo, e as partes apagadas. Ver LEIA-ME-BINARIOS.md. Este robo ja commita
+    tudo no fim (git add -A), entao basta pushar as partes junto de qualquer
+    mudanca em tools/specs_manual.json (que e o gatilho deste workflow)."""
+    partes = sorted(glob.glob(os.path.join(ROOT, 'zips-base64', '*.b64.part*')))
+    if not partes:
+        return
+    grupos = {}
+    for p in partes:
+        m = re.match(r'(.+\.zip)\.b64\.part\d+$', os.path.basename(p))
+        if not m:
+            print('ERRO: nome fora do padrao <nome>.zip.b64.partNNN:', p); continue
+        grupos.setdefault(m.group(1), []).append(p)
+    for nome, ps in sorted(grupos.items()):
+        b64 = ''.join(open(p, encoding='utf-8').read() for p in sorted(ps))
+        dados = base64.b64decode(''.join(b64.split()), validate=True)
+        z = zipfile.ZipFile(io.BytesIO(dados))
+        nomes = [n for n in z.namelist() if not n.endswith('/') and not n.startswith('__MACOSX')
+                 and '/.DS_Store' not in n and not n.endswith('.DS_Store')]
+        tops = {n.split('/')[0] for n in nomes}
+        # pasta unica por fora e removida (zip feito a mao), EXCETO se ela ja e
+        # uma pasta do repo (ex.: payload so com assets/cars/... nao pode virar cars/...)
+        tira = (len(tops) == 1 and all('/' in n for n in nomes)
+                and next(iter(tops)) not in ('assets', 'src', 'tools', 'docs', 'novos-carros'))
+        ok = 0
+        for n in nomes:
+            dest = n.split('/', 1)[1] if tira else n
+            pedacos = dest.split('/')
+            if dest.startswith('/') or '..' in pedacos or pedacos[0] in ('.git', '.github', 'zips', 'zips-base64'):
+                print('PULEI (nao permitido):', dest); continue
+            caminho = os.path.join(ROOT, dest)
+            os.makedirs(os.path.dirname(caminho) or ROOT, exist_ok=True)
+            with z.open(n) as src, open(caminho, 'wb') as out:
+                out.write(src.read())
+            ok += 1
+        print('binarios base64:', nome, '->', ok, 'arquivos extraidos de', len(ps), 'partes')
+        for p in ps:
+            os.remove(p)
+
+
 def main():
+    extrair_binarios_base64()
     alvo = os.environ.get('ATUALIZAR', '').strip()
     simular = os.environ.get('SIMULAR', '').strip().lower() in ('1', 'true', 'sim', 'yes')
     if alvo:

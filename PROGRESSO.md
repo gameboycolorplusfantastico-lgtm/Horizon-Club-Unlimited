@@ -25,3 +25,12 @@ largada na linha de largada (material "start"/heurística); colisão por materia
 [6g] 2026-11-30: tools/pistas/gates.py acha portico suspenso sobre a pista; largada ok em airship (lambert376), figure-8 (lambert233), frappe (test_lambert220) via start+start_near. Falta: mushroom-bridge e shroom-ridge (sem portico detectado).
 [6h] 2026-11-30: Waluigi largada real = portico MARIO KART no fim da rampa (62,165); solid waluigi +kanban1/2,b_glass,center1; solid shroom nr_128_256/nr_64_512; fix NaN em find_start.
 [6i] 2026-12-01: auditoria geral: peach-gardens largada pela placa mariokart (start_near); luigi-circuit com refine (yaw pela direcao da pista); demais conferidos (dk, mansion, baby-park, bowser, donut, koopa, choco, mario-circuit-1, gba) sem mudanca.
+
+## [7] CARROS NOVOS + DANO + GARAGEM FH4 + RADAR (2026-12-26, pedido do Matheus)
+- Mini Cooper fora do catalogo (pasta mantida). Entram Abarth 595 SS 1968 (Classic), Dodge Challenger R/T 2013 (Muscle) e Ford F-150 Raptor 2017 (Pickup), convertidos dos mods GTA SA com tools/dff2car.py (novo: DFF/TXD -> car.json/car.wasm/tex, pecas separaveis + _dam, simplificacao p/ ~65k tris).
+- Catalogo data-driven ultra detalhado em assets/cars/cars.json (marca/modelo/ano/categoria/specs reais/stats/PI/preco/fisica) — LEIA-ME-CATALOGO-CARROS.md. Garagem nova estilo FH4 (src/mods/garage_fh4.js/.css, menu_fh2 removido): marca A-Z, filtro categoria/marca, busca, ordenacao, ficha completa, pintura, reparar.
+- Dano estilo antigo — LEIA-ME-DANO.md: amassado por zona no shader + arranhao, capo/portas/porta-malas, vidro trincado, para-choque solta e cai, fumaca, HUD de dano, reparo tecla V/garagem. core.js registra impactInfo; fwd agora funciona.
+- Radar: maior, zoom manual (Z), rota tracejada ate o destino, marcador de casa, recorte nitido da imagem, anel estilo FH.
+- Testado headless (swiftshader): 3 carros renderizam/dirigem (0-100: Abarth ~19s, Challenger ~6,0s, Raptor ~6,7s), garagem troca de carro, Esc fecha, pausa, reparo, mobile. 404s restantes: assets/audio/engine/*.json (fallback Engine_Sim, pre-existente).
+
+- Auditoria de menus (15 itens): corrigidos Enter no mapa fechando o mapa, comandos vazando dos menus para o jogo, Q/E trocando aba atras da garagem, pausa reabrindo na aba antiga, Start nas Opcoes, selecao da tela de largada, botoes mortos do hub, toast invisivel nos menus, abas do hub cortadas no celular, Enter segurado atravessando telas, Tab bloqueado, A marcando destino ao abrir o mapa, falha de pista fechando a pausa, F no mapa + fullscreen, fs-btn duplicado.

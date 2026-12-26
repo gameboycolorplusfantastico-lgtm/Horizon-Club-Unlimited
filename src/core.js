@@ -179,7 +179,7 @@ class Vehicle {
     this.wheels = [];
     const tx = P.tx, tz = P.tz;
     [[tx, tz, 1, 0], [-tx, tz, 1, 0], [tx, -tz, 0, 1], [-tx, -tz, 0, 1]].forEach((a, i) => this.wheels.push({
-      ax: a[0], ay: P.anchorY, az: a[1], steer: !!a[2], drive: P.awd ? true : !!a[3], d: P.L0 - P.sc, dPrev: P.L0 - P.sc, c: 0, ground: false, om: 0, spin: 0, steerA: 0,
+      ax: a[0], ay: P.anchorY, az: a[1], steer: !!a[2], drive: P.awd ? true : (P.fwd ? !!a[2] : !!a[3]), d: P.L0 - P.sc, dPrev: P.L0 - P.sc, c: 0, ground: false, om: 0, spin: 0, steerA: 0,
       nx: 0, ny: 1, nz: 0, Fz: 0, slip: 0, slipRatio: 0, surf: 0, px: 0, py: 0, pz: 0, sprF: 0, skid: 0,
     }));
     // esferas de colisão do chassi (x,y,z locais, raio) e esferas das rodas (só paredes)
@@ -199,7 +199,7 @@ class Vehicle {
     this.invM = 1 / P.mass;
     this.manual = false; this.shiftReq = 0; // câmbio manual (ligado pelo jogo) e pedido de troca pendente
     this.gear = 1; this.rpm = 900; this.shiftT = 0; this.shiftCut = 0; this.throttle = 0; this.brake = 0; this.hb = 0; this.steerIn = 0; this.steerA = 0;
-    this.impact = 0; this.speed = 0; this.fwdSpeed = 0; this.onGround = 0; this.inWater = 0; this.safe = null; this.safeT = 0; this.airT = 0; this.flipT = 0; this.stuckT = 0;
+    this.impact = 0; this.impactInfo = null; this.speed = 0; this.fwdSpeed = 0; this.onGround = 0; this.inWater = 0; this.safe = null; this.safeT = 0; this.airT = 0; this.flipT = 0; this.stuckT = 0;
     this.yawRate = 0; this.slipAngle = 0; this.drifting = 0; this.absOn = true; this.tcs = true; this.noInputT = 0; this.time = 0;
     this.updateR();
   }
@@ -447,7 +447,11 @@ class Vehicle {
     for (let c = 0; c < nc; c++) {
       const o = c * 9, nx = C[o], ny = C[o + 1], nz = C[o + 2], rx = C[o + 4], ry = C[o + 5], rz = C[o + 6];
       const vn = (v[0] + w[1] * rz - w[2] * ry) * nx + (v[1] + w[2] * rx - w[0] * rz) * ny + (v[2] + w[0] * ry - w[1] * rx) * nz;
-      C[o + 7] = vn < -3 ? -0.18 * vn : 0; if (-vn > this.impact) this.impact = -vn;
+      C[o + 7] = vn < -3 ? -0.18 * vn : 0;
+      if (-vn > this.impact) { this.impact = -vn;
+        // contato mais forte do passo: normal (mundo) + ponto local, para o sistema de dano saber onde bateu
+        this.impactInfo = { v: -vn, nx, ny, nz, lx: R[0] * rx + R[3] * ry + R[6] * rz, ly: R[1] * rx + R[4] * ry + R[7] * rz, lz: R[2] * rx + R[5] * ry + R[8] * rz };
+      }
     }
     for (let it = 0; it < 6; it++) for (let c = 0; c < nc; c++) {
       const o = c * 9, nx = C[o], ny = C[o + 1], nz = C[o + 2], rx = C[o + 4], ry = C[o + 5], rz = C[o + 6];

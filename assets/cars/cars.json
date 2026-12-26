@@ -1,56 +1,42 @@
 {
  "cars": [
   {
-   "id": "mini-cooper-s-f56",
-   "dir": "mini-cooper-s-f56",
-   "name": "Mini Cooper S",
-   "brand": "MINI",
-   "class": "Hot hatch",
-   "specs": "2.0 turbo 4 cilindros · 192 cv",
-   "scale": 1.2,
-   "realH": 1.42,
-   "params": {
-    "mass": 1200,
-    "susp": "sport",
-    "fwd": true,
-    "torque": [
-     [
-      0,
-      98
-     ],
-     [
-      850,
-      140
-     ],
-     [
-      840,
-      238
-     ],
-     [
-      1400,
-      280
-     ],
-     [
-      3200,
-      277
-     ],
-     [
-      5000,
-      273
-     ],
-     [
-      6550,
-      164
-     ],
-     [
-      6800,
-      0
-     ]
-    ],
-    "rpmMax": 6800,
-    "rpmCut": 6550,
-    "idle": 850
+   "id": "abarth-595-1968",
+   "dir": "abarth-595-1968",
+   "brand": "Abarth",
+   "model": "595 SS",
+   "name": "Abarth 595 SS",
+   "year": 1968,
+   "category": "Classic",
+   "class": "Classic",
+   "country": "Itália",
+   "drivetrain": "RWD",
+   "gearbox": "Manual 4 marchas",
+   "engine": "0.6 flat-2 (traseiro)",
+   "powerHp": 32,
+   "torqueNm": 47,
+   "weightKg": 520,
+   "zeroTo100": null,
+   "topSpeedKmh": 130,
+   "lengthM": 3.05,
+   "widthM": 1.32,
+   "heightM": 1.35,
+   "wheelbaseM": 1.84,
+   "priceCr": 45000,
+   "specs": "0.6 flat-2 traseiro · 32 cv · 520 kg",
+   "scale": 0.8151,
+   "realH": 1.35,
+   "cyl": 2,
+   "stats": {
+    "speed": 2.2,
+    "handling": 4.6,
+    "accel": 2.4,
+    "launch": 2.8,
+    "braking": 3.4,
+    "offroad": 2.0
    },
+   "pi": 287,
+   "piClass": "D",
    "paint": {
     "zones": [
      {
@@ -60,47 +46,400 @@
       ]
      },
      {
-      "name": "Teto",
+      "name": "Detalhes",
       "mats": [
-       "carP_2"
+       "Paint2"
       ]
      }
     ],
     "colors": [
      {
-      "name": "Chili Red",
+      "name": "Bianco",
+      "hex": "#e8e3d8"
+     },
+     {
+      "name": "Rosso Abarth",
       "hex": "#b3121f"
      },
      {
-      "name": "Pepper White",
-      "hex": "#f2f2f0"
+      "name": "Giallo",
+      "hex": "#e8b400"
      },
      {
-      "name": "Midnight Black",
-      "hex": "#0d0e10"
+      "name": "Blu",
+      "hex": "#274b8f"
      },
      {
-      "name": "Moonwalk Grey",
-      "hex": "#8e9296"
-     },
-     {
-      "name": "British Racing Green",
-      "hex": "#12392a"
-     },
-     {
-      "name": "Electric Blue",
-      "hex": "#1e6fd0"
-     },
-     {
-      "name": "Volcanic Orange",
-      "hex": "#e2571c"
+      "name": "Verde",
+      "hex": "#2e5d43"
      }
     ]
    },
-   "cyl": 4,
-   "v2": true,
-   "year": 2014,
-   "bytes": 2491154
+   "params": {
+    "mass": 520,
+    "susp": "gt",
+    "mu": 0.98,
+    "cdA": 0.62,
+    "clA": 0.02,
+    "vMax": 37,
+    "gears": [
+     0,
+     3.87,
+     2.39,
+     1.55,
+     1.04
+    ],
+    "rev": 4.1,
+    "final": 4.87,
+    "idle": 900,
+    "rpmMax": 6200,
+    "rpmCut": 6000,
+    "launch": 2600,
+    "launchEnd": 2200,
+    "shiftUp": [
+     4200,
+     2600
+    ],
+    "shiftDn": [
+     2400,
+     1800
+    ],
+    "torque": [
+     [
+      0,
+      0
+     ],
+     [
+      900,
+      22
+     ],
+     [
+      2000,
+      36
+     ],
+     [
+      3200,
+      44
+     ],
+     [
+      4000,
+      47
+     ],
+     [
+      5000,
+      45
+     ],
+     [
+      5800,
+      36
+     ],
+     [
+      6200,
+      0
+     ]
+    ]
+   },
+   "bytes": 456541
+  },
+  {
+   "id": "dodge-challenger-rt",
+   "dir": "dodge-challenger-rt",
+   "brand": "Dodge",
+   "model": "Challenger R/T",
+   "name": "Dodge Challenger R/T",
+   "year": 2013,
+   "category": "Muscle",
+   "class": "Muscle",
+   "country": "EUA",
+   "drivetrain": "RWD",
+   "gearbox": "Manual 6 marchas",
+   "engine": "5.7 HEMI V8",
+   "powerHp": 375,
+   "torqueNm": 556,
+   "weightKg": 1852,
+   "zeroTo100": 5.8,
+   "topSpeedKmh": 250,
+   "lengthM": 5.02,
+   "widthM": 1.92,
+   "heightM": 1.45,
+   "wheelbaseM": 2.95,
+   "priceCr": 85000,
+   "specs": "5.7 HEMI V8 · 375 hp · tração traseira",
+   "scale": 1.3416,
+   "realH": 1.45,
+   "cyl": 8,
+   "stats": {
+    "speed": 7.4,
+    "handling": 5.2,
+    "accel": 7.2,
+    "launch": 6.4,
+    "braking": 5.6,
+    "offroad": 3.2
+   },
+   "pi": 642,
+   "piClass": "B",
+   "paint": {
+    "zones": [
+     {
+      "name": "Carroceria",
+      "mats": [
+       "Paint"
+      ]
+     }
+    ],
+    "colors": [
+     {
+      "name": "Redline Red",
+      "hex": "#8a0f14"
+     },
+     {
+      "name": "Pitch Black",
+      "hex": "#0d0e10"
+     },
+     {
+      "name": "Bright White",
+      "hex": "#f2f2f0"
+     },
+     {
+      "name": "Header Orange",
+      "hex": "#e85d04"
+     },
+     {
+      "name": "B5 Blue",
+      "hex": "#1e5fa8"
+     },
+     {
+      "name": "Plum Crazy",
+      "hex": "#5b2a86"
+     },
+     {
+      "name": "Sublime",
+      "hex": "#7ac74f"
+     }
+    ]
+   },
+   "params": {
+    "mass": 1852,
+    "susp": "muscle",
+    "mu": 1.22,
+    "cdA": 0.86,
+    "clA": 0.18,
+    "vMax": 70,
+    "gears": [
+     0,
+     2.97,
+     2.1,
+     1.46,
+     1.0,
+     0.74,
+     0.5
+    ],
+    "rev": 2.9,
+    "final": 3.92,
+    "idle": 750,
+    "rpmMax": 6000,
+    "rpmCut": 5800,
+    "launch": 3200,
+    "launchEnd": 2600,
+    "shiftUp": [
+     4200,
+     2600
+    ],
+    "shiftDn": [
+     2200,
+     1700
+    ],
+    "torque": [
+     [
+      0,
+      0
+     ],
+     [
+      750,
+      220
+     ],
+     [
+      1500,
+      380
+     ],
+     [
+      2500,
+      470
+     ],
+     [
+      3500,
+      530
+     ],
+     [
+      4300,
+      556
+     ],
+     [
+      5150,
+      520
+     ],
+     [
+      5800,
+      430
+     ],
+     [
+      6000,
+      0
+     ]
+    ]
+   },
+   "bytes": 2024426
+  },
+  {
+   "id": "ford-f150-raptor-2017",
+   "dir": "ford-f150-raptor-2017",
+   "brand": "Ford",
+   "model": "F-150 Raptor",
+   "name": "Ford F-150 Raptor",
+   "year": 2017,
+   "category": "Pickup",
+   "class": "Pickup",
+   "country": "EUA",
+   "drivetrain": "AWD",
+   "gearbox": "Automático 10 marchas",
+   "engine": "3.5 EcoBoost V6 biturbo",
+   "powerHp": 450,
+   "torqueNm": 691,
+   "weightKg": 2570,
+   "zeroTo100": 5.3,
+   "topSpeedKmh": 172,
+   "lengthM": 5.89,
+   "widthM": 2.19,
+   "heightM": 1.99,
+   "wheelbaseM": 3.68,
+   "priceCr": 120000,
+   "specs": "3.5 EcoBoost V6 · 450 hp · 4x4",
+   "scale": 1.5742,
+   "realH": 1.99,
+   "cyl": 6,
+   "stats": {
+    "speed": 6.2,
+    "handling": 4.8,
+    "accel": 7.4,
+    "launch": 7.6,
+    "braking": 5.2,
+    "offroad": 9.2
+   },
+   "pi": 658,
+   "piClass": "B",
+   "paint": {
+    "zones": [
+     {
+      "name": "Carroceria",
+      "mats": [
+       "Paint"
+      ]
+     }
+    ],
+    "colors": [
+     {
+      "name": "Lead Foot",
+      "hex": "#5a646e"
+     },
+     {
+      "name": "Avalanche",
+      "hex": "#c9ccd1"
+     },
+     {
+      "name": "Shadow Black",
+      "hex": "#101114"
+     },
+     {
+      "name": "Lightning Blue",
+      "hex": "#1c4f9c"
+     },
+     {
+      "name": "Ruby Red",
+      "hex": "#7a1020"
+     },
+     {
+      "name": "Race Red",
+      "hex": "#c8102e"
+     }
+    ]
+   },
+   "params": {
+    "mass": 2570,
+    "awd": true,
+    "susp": "offroad",
+    "mu": 1.12,
+    "offroad": 1.25,
+    "cdA": 1.55,
+    "clA": 0.02,
+    "vMax": 49,
+    "gears": [
+     0,
+     4.7,
+     2.99,
+     2.15,
+     1.77,
+     1.52,
+     1.28,
+     1.0,
+     0.85,
+     0.69,
+     0.64
+    ],
+    "rev": 4.3,
+    "final": 4.1,
+    "idle": 700,
+    "rpmMax": 6300,
+    "rpmCut": 6100,
+    "launch": 2800,
+    "launchEnd": 2400,
+    "shiftUp": [
+     3800,
+     2400
+    ],
+    "shiftDn": [
+     1700,
+     1500
+    ],
+    "torque": [
+     [
+      0,
+      0
+     ],
+     [
+      700,
+      260
+     ],
+     [
+      1500,
+      500
+     ],
+     [
+      2500,
+      640
+     ],
+     [
+      3500,
+      691
+     ],
+     [
+      4500,
+      660
+     ],
+     [
+      5500,
+      580
+     ],
+     [
+      6100,
+      470
+     ],
+     [
+      6300,
+      0
+     ]
+    ]
+   },
+   "bytes": 3177528
   }
  ]
 }
