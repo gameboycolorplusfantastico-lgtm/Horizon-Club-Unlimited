@@ -8,7 +8,8 @@ const Input = {
       this.keys[e.code] = 1; this.lastDevice = 'kbd';
       if (e.code === 'KeyE' || e.code === 'PageUp') this.edge.shUp = 1; if (e.code === 'KeyQ' || e.code === 'PageDown') this.edge.shDn = 1; if (e.code === 'KeyG') this.edge.trans = 1; // câmbio: E sobe, Q desce, G troca auto/manual
       if (e.code === 'KeyC') this.edge.cam = 1; if (e.code === 'KeyV') this.edge.repair = 1; // V = reparar o carro
-      if (e.code === 'KeyZ') this.edge.mmzoom = 1; // Z = zoom do minimapa if (e.code === 'KeyR') this.edge.reset = 1; if (e.code === 'KeyT') this.edge.respawn = 1;
+      if (e.code === 'KeyZ') this.edge.mmzoom = 1; // Z = zoom do minimapa
+      if (e.code === 'KeyR') this.edge.reset = 1; if (e.code === 'KeyT') this.edge.respawn = 1;
       if (e.code === 'Escape' || e.code === 'KeyP' || e.code === 'Enter') this.edge.pause = 1; if (e.code === 'KeyU') this.edge.mute = 1; if (e.code === 'KeyM' && !e.repeat) this.edge.map = 1; /* M = mapa, U = som liga/desliga */ if (e.code === 'KeyH') this.edge.hud = 1;
       if (this.isGameKey(e.code)) e.preventDefault();
     });

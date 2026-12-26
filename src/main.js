@@ -49,6 +49,14 @@
   }
   const trafficOn = () => typeof Traffic !== 'undefined' && Traffic.ok && cfg.traffic !== 'off' && !(city && city.track);
   const settle = (v) => { for (let i = 0; i < 180; i++) v.step(1 / 120, { throttle: 0, brake: 0, hb: 0, steer: 0 }); };
+  // limites reais do mapa atual (city.bounds = [xmin,ymin,zmin,xmax,ymax,zmax]); os numeros fixos antigos
+  // eram de outro mapa e o spawn de Miami (x=-572) caia "fora" -> respawn em loop zerando a velocidade
+  const outOfMap = (x, z) => { const b = city && city.bounds; if (!b) return false; const m = 80; return x < b[0] - m || x > b[3] + m || z < b[2] - m || z > b[5] + m; };
+  const backToStreet = () => { // volta para a ultima rua segura; se ela estiver fora do mapa, usa o spawn
+    const s = veh.safe;
+    if (!s || outOfMap(s.x, s.z)) { const sp = city.spawn; veh.place(sp.pos[0], sp.pos[1] + 0.8, sp.pos[2], sp.yaw); settle(veh); veh.safe = { x: veh.p[0], y: veh.p[1], z: veh.p[2], yaw: sp.yaw }; camYaw = sp.yaw; }
+    else veh.respawn(true);
+  };
   async function selectCar(id) {
     const c = CARS.find((x) => x.id === id); if (!c || carBusy || (veh && veh.carId === id)) return; carBusy = true; renderCars(id);
     try {
@@ -528,11 +536,11 @@
     else if (Input.take('pause')) { if (mapOpen) closeMap(); else setPause(mode === 'play'); }
     if (Input.take('map')) { if (mapOpen) closeMap(); else if (mode === 'play') openMap(); }
     if (mode !== 'play') { for (const k of ['cam', 'reset', 'respawn', 'trans', 'repair', 'mmzoom', 'shUp', 'shDn']) Input.take(k); } // comandos de menu nao vazam para o jogo
-    if (mode === 'play' && city && city.track && veh && (veh.p[1] < city.track.minY - 40 || veh.inWater > 3.5)) { veh.respawn(true); toast('De volta à pista', 1600); }
+    if (mode === 'play' && city && city.track && veh && (veh.p[1] < city.track.minY - 40 || veh.inWater > 3.5)) { backToStreet(); toast('De volta à pista', 1600); }
     if (mode === 'play') {
       if (Input.take('cam')) { camMode = (camMode + 1) % CAMS.length; if (camMode < 2) { cfg.camStyle = camMode === 0 ? 'mlc' : 'simple'; save(); } sync(); toast('Câmera: ' + CAMS[camMode].n, 1100); }
       if (Input.take('reset')) { veh.respawn(false); toast('Carro desvirado', 1200); }
-      if (Input.take('respawn')) { veh.respawn(true); toast('De volta à última rua segura', 1500); }
+      if (Input.take('respawn')) { backToStreet(); toast('De volta à última rua segura', 1500); }
       if (Input.take('trans')) setTrans(cfg.trans === 'manual' ? 'auto' : 'manual', true);
       if (Input.take('repair')) Damage.repair();
       if (Input.take('mmzoom')) { mmZoom = mmZoom === 1 ? 0.55 : mmZoom === 0.55 ? 1.7 : 1; toast('Radar: ' + (mmZoom === 0.55 ? 'perto' : mmZoom === 1.7 ? 'longe' : 'normal'), 900); }
@@ -545,8 +553,8 @@
       if (veh.impact > 3.5) { Sound.crash(veh.impact); Input.rumble(veh.impact / 20, 180); shake = Math.min(1.6, veh.impact / 9); if (veh.impact > 8) toast('Batida!', 700); }
       veh.impact = 0; veh.impactInfo = null;
       let sk = 0; for (const w of veh.wheels) if (w.ground) sk = Math.max(sk, w.skid); skidAmt += (sk - skidAmt) * Math.min(1, 10 * dt);
-      if (veh.floatT > 3.4 || veh.p[1] < -4) { veh.respawn(true); toast('Caiu na água · voltando para a rua', 2200); }
-      if (veh.p[1] < -60 || veh.p[0] < -300 || veh.p[0] > 2700 || veh.p[2] > 400 || veh.p[2] < -3500) { veh.respawn(true); toast('Fora do mapa · voltando para a rua', 2200); }
+      if (veh.floatT > 3.4 || veh.p[1] < -4) { backToStreet(); toast('Caiu na água · voltando para a rua', 2200); }
+      if (veh.p[1] < -60 || outOfMap(veh.p[0], veh.p[2])) { backToStreet(); toast('Fora do mapa · voltando para a rua', 2200); }
       if (veh.flipT > 3) { veh.respawn(false); toast('Carro desvirado', 1200); }
       if ((inp.throttle > 0.5 || inp.brake > 0.5) && veh.speed < 0.7 && veh.onGround) { stuckT += dt; if (stuckT > 5) { toast('Preso? R desvira o carro, T volta para a rua', 3500); stuckT = -6; } } else if (stuckT > 0) stuckT = 0;
       veh.skidAmt = skidAmt; Sound.update(veh, false);
