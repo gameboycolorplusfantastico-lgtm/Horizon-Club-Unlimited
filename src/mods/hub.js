@@ -5,13 +5,14 @@
 const Hub = (() => {
   const $ = (id) => document.getElementById(id);
   const G = () => window.__game;
-  // cenário da tela inicial: ponte sobre o mar (carro na pista, torres e mar ao fundo)
-  const SCENE = { x: 1436, y: 28.6, z: -702, yaw: 0.1 };
+  // cenário da tela inicial: avenida costeira de Miami (mesmo ponto do spawn da cidade).
+  // Os pontos antigos eram de outro mapa (x>1400) e caiam fora da cidade atual.
+  const SCENE = { x: -572.7, y: 0.15, z: -107.4, yaw: 0 };
   const SPOTS = [
     { n: 'Centro da cidade', p: null },
-    { n: 'Ponte sobre o mar', p: SCENE },
-    { n: 'Costa leste', p: { x: 1555, y: 10.0, z: -1480, yaw: 0 } },
-    { n: 'Mirante nordeste', p: { x: 1927, y: 52.9, z: -2649, yaw: -0.59 } },
+    { n: 'Avenida costeira', p: SCENE },
+    { n: 'Norte da cidade', p: { x: -775, y: 0.15, z: -400, yaw: Math.PI / 2 } },
+    { n: 'Leste da cidade', p: { x: 312, y: 0.15, z: -362, yaw: 0 } },
   ];
   const DENS = [['off', 'Desligado', 0], ['low', 'Baixo', 14], ['med', 'Médio', 26], ['high', 'Alto', 44]];
   const IC = {
