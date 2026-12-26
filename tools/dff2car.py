@@ -306,7 +306,9 @@ PART_RE = [
     (re.compile(r'^(decal|glass)_lf(_ok)?$'), 'door_lf'),
     (re.compile(r'^(decal|glass)_rf(_ok)?$'), 'door_rf'),
 ]
-SKIP_RE = re.compile(r'(?i)(_vlo$|^ug_|^f_shake|^f_extras|dvor|movsteer|speedo|hub_|^lights$|'
+# ATENCAO: frame "lights" NAO entra aqui — em varios mods ele e a geometria das
+# lentes dos farois/lanternas (ex.: Challenger), nao um dummy. Pula-lo apaga a lanterna.
+SKIP_RE = re.compile(r'(?i)(_vlo$|^ug_|^f_shake|^f_extras|dvor|movsteer|speedo|hub_|'
                      r'steering|wiper|_dummy$|ped_|exhaust|nitro|spoiler$)')
 
 def gta_to_game(P):
@@ -438,9 +440,16 @@ def main():
             splits.append((mi, idx))
         wheel_items.append({'P': gta_to_game(P), 'N': gta_to_game(N), 'U': wg['U'],
                             'mats': wg['mats'], 'splits': splits})
-    # qual lado e o do modelo? o dummy mais perto em x do centro da geometria
-    # (na pratica: se a roda "olha" para +x no GTA, ela e do lado direito)
-    wheel_side = 1 if wg['P'][:, 0].mean() >= 0 else -1
+    # Qual lado a roda "olha"? A media de x de todos os vertices engana (pneu e
+    # barril sao simetricos; no Challenger ela da -0,008 e a roda entrava virada
+    # pra dentro, com o disco de freio na frente dos raios). O cubo/raios (raio
+    # pequeno, so vertices usados) ficam do lado da face: sinal do x medio deles.
+    _used = np.unique(np.concatenate([idx for _mi, idx in wg['splits']]))
+    _P = wg['P'][_used]
+    _rad = np.hypot(_P[:, 1], _P[:, 2])
+    _hub = _P[_rad < 0.5 * _rad.max(), 0]
+    wheel_side = 1 if (_hub.mean() if len(_hub) else _P[:, 0].mean()) >= 0 else -1
+    print('roda: face para %s no GTA (cubo x medio %.3f)' % ('+x/direita' if wheel_side > 0 else '-x/esquerda', _hub.mean()))
 
     # ---- normalizacao: comprimento 4,49, origem no chao entre os eixos ----
     allP = [it['P'] for it in body] + [it['P'] for v in parts.values() for it in v]
@@ -509,21 +518,53 @@ def main():
                 if fn:
                     d['tex'] = fn
         else:
-            glass = 'glass' in tex.lower() or al < 200
+            tl = tex.lower()
+            glass = 'glass' in tl or al < 200
             d = {'name': (tex or 'mat').replace(' ', '_'),
                  'color': [(r / 255) ** 2.2, (g / 255) ** 2.2, (b / 255) ** 2.2, al / 255],
-                 'metal': 0.55 if 'chrome' in tex.lower() or 'metal' in tex.lower() else 0.05,
+                 'metal': 0.55 if 'chrome' in tl or 'metal' in tl else 0.05,
                  'rough': 0.35 if m.get('spec', 0) > 0.5 else 0.65,
                  'mode': 'blend' if glass else 'opaque'}
-            if 'vehiclelights' in tex.lower() and not tex.lower().endswith('_dam'):
+            # Luzes: a cor do material no DFF e marcador/funcao (ciano, azul, amarelo...)
+            # ou cinza 127 neutro — a textura da lente ja vem colorida. Aplicar a cor
+            # literal pinta o farol de ciano e apaga a lanterna; o certo e branco e
+            # deixar o shader "lamp" tingir por posicao (frente branco, tras vermelho).
+            if 'light' in tl and not tl.endswith('_dam'):
                 d['lamp'] = True
                 d['mode'] = 'opaque'
+                d['color'] = [1.0, 1.0, 1.0, al / 255]
+            # Rodas: aro/disco sao metal (reflexo do ceu acende os raios, que a textura
+            # sozinha deixa pretos); pneu com cor 127 escurece a borracha a toa.
+            if re.search(r'wheel|rim|disk|disc', tl):
+                d['metal'] = 0.7
+                d['rough'] = 0.32
+                if 'disk' in tl or 'disc' in tl:
+                    d['color'] = [1.8, 1.8, 1.8, al / 255]  # disco de freio nao e um buraco preto
+                elif max(d['color'][:3]) > 0.5:
+                    d['color'] = [1.35, 1.35, 1.35, al / 255]  # aro claro: textura cinza-medio apaga no jogo
+            if 'tyre' in tl or 'tire' in tl:
+                d['color'] = [1.0, 1.0, 1.0, al / 255]
+                d['rough'] = 0.9
             if tex:
                 fn = export_tex(tex)
                 if fn:
                     d['tex'] = fn
                 else:  # textura generica do GTA (vehicle.txd) que nao veio no mod
-                    d['color'] = [0.85, 0.85, 0.85, 1] if 'plate' in tex.lower() else [0.12, 0.12, 0.12, al / 255]
+                    if 'plate' in tl:
+                        d['color'] = [0.85, 0.85, 0.85, 1]
+                    elif 'vehiclelights' in tl or 'vehlights' in tl:
+                        d['color'] = [1.0, 1.0, 1.0, al / 255]  # shader lamp tinge
+                    elif 'vehiclegeneric' in tl:
+                        d['color'] = [0.32, 0.32, 0.32, al / 255]  # aro de aco/interior generico
+                        d['metal'] = 0.4
+                        d['rough'] = 0.45
+                    elif 'vehicletyres' in tl or 'tyre' in tl:
+                        d['color'] = [0.025, 0.025, 0.025, al / 255]
+                        d['rough'] = 0.9
+                    elif 'steering' in tl:
+                        d['color'] = [0.05, 0.05, 0.05, al / 255]
+                    else:
+                        d['color'] = [0.12, 0.12, 0.12, al / 255]
         mats.append(d)
         mat_map[key] = len(mats) - 1
         return mat_map[key]
@@ -640,7 +681,7 @@ def main():
             for mi, idx, simp in it.get('splits2', [(mi, idx, None) for mi, idx in it['splits']]):
                 if simp is not None:
                     Ps, Ns, Us, idxs = simp
-                    prims.append(Wtr.prim((Ps - pivot) * S, Ns, Us, None, idxs.astype(np.int64), mat_id(it['mats'][mi])))
+                    dam.append(Wtr.prim((Ps - pivot) * S, Ns, Us, None, idxs.astype(np.int64), mat_id(it['mats'][mi])))
                     tris += len(idxs) // 3
                     continue
                 if len(idx) == 0:
