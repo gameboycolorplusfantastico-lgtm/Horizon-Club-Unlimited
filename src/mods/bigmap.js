@@ -27,7 +27,7 @@ const BigMap = (() => {
     });
     const up = (e) => { const p = ptr.get(e.pointerId); ptr.delete(e.pointerId); if (ptr.size < 2) pinch = 0; if (p && moved < 8 && ptr.size === 0 && e.type === 'pointerup') setWaypointAt(...toWorld(e.clientX, e.clientY)); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    addEventListener('keydown', (e) => { if (!shown) return; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Equal', 'Minus', 'NumpadAdd', 'NumpadSubtract', 'Enter', 'Space'].includes(e.code)) e.preventDefault();
+    addEventListener('keydown', (e) => { if (!shown) return; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Equal', 'Minus', 'NumpadAdd', 'NumpadSubtract', 'Enter', 'Space', 'KeyC', 'KeyF'].includes(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); }
       keys[e.code] = 1; if (e.repeat) return; if (e.code === 'KeyC') center(); if (e.code === 'Enter' || e.code === 'Space') setWaypointAt(V.x, V.z); if (e.code === 'KeyF') fitAll(); }, true);
     addEventListener('keyup', (e) => { keys[e.code] = 0; });
     addEventListener('resize', size);
@@ -84,7 +84,7 @@ const BigMap = (() => {
   }
   function show(on) {
     build(); if (on === shown) return; shown = on; const menu = $('menu');
-    if (on) { load(); size(); center(); V.s = Math.max(minS() * 2.6, 0.32); clampV(); root.hidden = false; menuWas = menu && !menu.hidden; if (menuWas) menu.hidden = true; lastT = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+    if (on) { padPrev = {}; try { const gp = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find((p) => p && p.connected); if (gp) gp.buttons.forEach((bt, i) => { padPrev[i] = !!bt.pressed; }); } catch (e) {} load(); size(); center(); V.s = Math.max(minS() * 2.6, 0.32); clampV(); root.hidden = false; menuWas = menu && !menu.hidden; if (menuWas) menu.hidden = true; lastT = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
     else { root.hidden = true; cancelAnimationFrame(raf); for (const k in keys) keys[k] = 0; ptr.clear(); if (menuWas && menu) menu.hidden = false; menuWas = false; }
   }
   const boot = () => { build(); };

@@ -114,7 +114,7 @@ const Hub = (() => {
     $('fx-corner').textContent = 'Horizon Club Unlimited';
     requestAnimationFrame(loop);
   }
-  function onBottom(e) { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; if (k === 'ok') act('ok'); else if (k === 'back') act('back'); else if (k === 'fs') act('fs'); }
+  function onBottom(e) { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; if (k === 'ok') act('ok'); else if (k === 'back') act('back'); else if (k === 'fs') act('fs'); else if (k === 'tab') act('tabR'); }
   function hints(el, items) {
     const pad = document.body.classList.contains('pad-ui');
     const g = (cls, k, a, label) => '<button class="' + cls + '" data-k="' + a + '"><i>' + k + '</i>' + label + '</button>';
@@ -164,7 +164,7 @@ const Hub = (() => {
     hints($('fx-bottom'), bottomItems());
   }
   function densLabel() { const l = (G() && G().cfg.traffic === 'off') ? 'off' : ((G() && G().cfg.trafficLvl) || 'med'); return DENS.find((d) => d[0] === l) || DENS[2]; }
-  function renderRace() {
+  function renderRace(keepSel) {
     const gr = $('fx-rgrid'), d = densLabel(), lvl = DENS.findIndex((x) => x[0] === d[0]);
     gr.innerHTML = RACE.map((x, i) => {
       let inner = '<div class="tt">' + esc(x.t) + '</div>';
@@ -178,7 +178,7 @@ const Hub = (() => {
       if (x.sub) inner += '<div class="sub">' + esc(x.sub) + '</div>';
       return '<button class="fx-tile' + (x.photo !== undefined ? ' photo' : '') + '" data-i="' + i + '">' + inner + '</button>';
     }).join('');
-    sel = 0; mark(); hints($('fx-bottom2'), bottomItems().filter((x) => x[3] !== 'tab'));
+    if (!keepSel) sel = 0; sel = Math.min(sel, RACE.length - 1); mark(); hints($('fx-bottom2'), bottomItems().filter((x) => x[3] !== 'tab'));
   }
   function mark() {
     const gr = state === 'race' ? $('fx-rgrid') : $('fx-grid'); if (!gr) return;
@@ -195,7 +195,7 @@ const Hub = (() => {
     const g = G(); if (!g) return; const cur = DENS.findIndex((x) => x[0] === densLabel()[0]), n = (cur + (dir || 1) + DENS.length) % DENS.length, d = DENS[n];
     if (d[0] === 'off') g.cfg.traffic = 'off'; else { g.cfg.traffic = 'on'; g.cfg.trafficLvl = d[0]; }
     g.save(); if (typeof Traffic !== 'undefined') { Traffic.cfg.count = d[2] || Traffic.cfg.count; if (d[2]) Traffic.setCount(d[2]); else Traffic.clear(); }
-    renderRace();
+    renderRace(true);
   }
   function activate(b) {
     const list = state === 'race' ? RACE : TABS[tab].tiles, x = list[+b.dataset.i]; if (!x) return;
@@ -204,9 +204,9 @@ const Hub = (() => {
       case 'garage': { const k = $('open-garage'); if (k) k.click(); return; }
       case 'opts': { const k = $('open-opts'); if (k) k.click(); return; }
       case 'go': { const k = $('start'); if (k && !k.disabled) k.click(); return; }
-      case 'spot': spotI = (spotI + 1) % SPOTS.length; renderRace(); mark(); return;
+      case 'spot': spotI = (spotI + 1) % SPOTS.length; renderRace(true); return;
       case 'dens': setDens(1); return;
-      case 'map': { const g = G(), L = ['city'].concat((window.__tracks || []).map((t) => t.id)), i = L.indexOf(g.map); g.setMap(L[(i + 1) % L.length]).then(() => { renderRace(); mark(); }); return; }
+      case 'map': { const g = G(), L = ['city'].concat((window.__tracks || []).map((t) => t.id)), i = L.indexOf(g.map); g.setMap(L[(i + 1) % L.length]).then(() => { renderRace(true); }); return; }
       case 'info': toast(x.msg || ''); return;
       case 'carname': case 'count': { const k = $('open-garage'); if (k) k.click(); return; }
     }
@@ -222,6 +222,7 @@ const Hub = (() => {
   function act(k) {
     if (state === 'loading') { if (k === 'fs') return; return; }
     if (state === 'title') { if (k === 'fs') return; if (k !== 'back') enterHub(); return; }
+    if (k === 'fs') { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} return; }
     if (k === 'tabL' && state === 'hub') { setTab(tab - 1); return; }
     if (k === 'tabR' && state === 'hub') { setTab(tab + 1); return; }
     if (k === 'up' || k === 'down' || k === 'left' || k === 'right') { moveSel(k); return; }
@@ -233,7 +234,7 @@ const Hub = (() => {
     if (!active() || !e.isTrusted) return; const c = e.code;
     if (c === 'KeyF') return; // tela cheia: tratada pelo menu_pro
     if (state === 'title' || state === 'loading') { if (state === 'title' && c !== 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); e.stopImmediatePropagation(); enterHub(); } return; }
-    const k = KMAP[c]; if (!k) return; e.preventDefault(); e.stopImmediatePropagation(); setPadMode(false); act(k);
+    const k = KMAP[c]; if (!k) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat && (k === 'ok' || k === 'back')) return; setPadMode(false); act(k);
   }
   const setPadMode = () => {};
   const active = () => !!root && !root.hidden;

@@ -15,7 +15,7 @@ const Input = {
     addEventListener('keyup', (e) => { this.keys[e.code] = 0; });
     addEventListener('blur', () => { this.keys = {}; this.t.gas = this.t.brake = this.t.hb = 0; });
   },
-  isGameKey(c) { return c === 'Space' || c.startsWith('Arrow') || c === 'Tab'; },
+  isGameKey(c) { return c === 'Space' || c.startsWith('Arrow'); },
   padBtn(g, i) { const b = g.buttons[i]; return b ? (b.value !== undefined ? b.value : (b.pressed ? 1 : 0)) : 0; },
   poll(dt) {
     const k = this.keys; let thr = 0, brk = 0, hb = 0, st = 0;

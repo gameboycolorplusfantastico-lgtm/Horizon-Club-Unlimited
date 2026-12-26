@@ -32,3 +32,5 @@ largada na linha de largada (material "start"/heurística); colisão por materia
 - Dano estilo antigo — LEIA-ME-DANO.md: amassado por zona no shader + arranhao, capo/portas/porta-malas, vidro trincado, para-choque solta e cai, fumaca, HUD de dano, reparo tecla V/garagem. core.js registra impactInfo; fwd agora funciona.
 - Radar: maior, zoom manual (Z), rota tracejada ate o destino, marcador de casa, recorte nitido da imagem, anel estilo FH.
 - Testado headless (swiftshader): 3 carros renderizam/dirigem (0-100: Abarth ~19s, Challenger ~6,0s, Raptor ~6,7s), garagem troca de carro, Esc fecha, pausa, reparo, mobile. 404s restantes: assets/audio/engine/*.json (fallback Engine_Sim, pre-existente).
+
+- Auditoria de menus (15 itens): corrigidos Enter no mapa fechando o mapa, comandos vazando dos menus para o jogo, Q/E trocando aba atras da garagem, pausa reabrindo na aba antiga, Start nas Opcoes, selecao da tela de largada, botoes mortos do hub, toast invisivel nos menus, abas do hub cortadas no celular, Enter segurado atravessando telas, Tab bloqueado, A marcando destino ao abrir o mapa, falha de pista fechando a pausa, F no mapa + fullscreen, fs-btn duplicado.

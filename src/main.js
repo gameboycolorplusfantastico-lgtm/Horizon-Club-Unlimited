@@ -13,7 +13,7 @@
   document.body.classList.toggle('touch', isTouch);
   Input.init(); if (isTouch) Input.bindTouch();
   Sound.on = cfg.sound;
-  const toastEl = $('toast'); let toastT = 0;
+  const toastEl = $('toast'); let toastT = 0; if (toastEl && toastEl.parentElement !== document.body) document.body.appendChild(toastEl); // toast visivel tambem nos menus
   function toast(msg, ms) { toastEl.textContent = msg; toastEl.classList.add('show'); toastT = (ms || 2200) / 1000; }
   function setProg(f, txt) { if (typeof Hub !== 'undefined') Hub.prep(f, txt); $('bar').style.transform = 'scaleX(' + Math.max(0.02, Math.min(1, f)) + ')'; if (txt) $('ptxt').textContent = txt; }
   async function fetchBuf(url, cb) {
@@ -438,7 +438,7 @@
   let cityPack = null, mapBusy = false; const trackCache = {};
   async function setMap(id) {
     id = id && id !== 'city' ? id : null; if (mapBusy || !cityPack || (id || 'city') === (cfg.map || 'city')) return false; mapBusy = true;
-    const wasMenu = mode === 'menu'; toast(id ? 'Carregando pista…' : 'Carregando a cidade…', 15000);
+    const wasMenu = mode === 'menu'; let okMap = true; toast(id ? 'Carregando pista…' : 'Carregando a cidade…', 15000);
     try {
       let man, buf;
       if (!id) { man = cityPack.man; R.city = man; }
@@ -457,8 +457,8 @@
       const yw = sc0 ? sc0.yaw : sp.yaw; veh.safe = { x: veh.p[0], y: veh.p[1], z: veh.p[2], yaw: yw }; camYaw = yw; camPos = [veh.p[0] - Math.sin(yw) * 6, veh.p[1] + 2, veh.p[2] - Math.cos(yw) * 6]; camTgt = veh.p.slice(); CamMLC.reset();
       scenic = !!sc0; if (typeof Hub !== 'undefined') Hub.sceneOn = scenic; cfg.map = id || 'city'; save();
       toast(id ? man.track.nome : 'Cidade · mundo aberto', 2600);
-    } catch (e) { console.error(e); toast('Não consegui carregar o mapa: ' + (e && e.message || e), 4500); }
-    mapBusy = false; return true;
+    } catch (e) { okMap = false; console.error(e); toast('Não consegui carregar o mapa: ' + (e && e.message || e), 4500); }
+    mapBusy = false; return okMap;
   }
   const mapName = () => (city && city.track ? city.track.nome : 'Cidade · mundo aberto');
   // ---------- menu ----------
@@ -469,7 +469,7 @@
       scenic = false; if (typeof Hub !== 'undefined') Hub.sceneOn = false; const sp = city.spawn, ch = typeof Hub !== 'undefined' && !city.track ? Hub.spawn() : null, q = ch || { x: sp.pos[0], y: sp.pos[1], z: sp.pos[2], yaw: sp.yaw };
       veh.v[0] = veh.v[1] = veh.v[2] = 0; veh.place(q.x, q.y + 0.8, q.z, q.yaw); settle(veh); veh.safe = { x: veh.p[0], y: veh.p[1], z: veh.p[2], yaw: q.yaw }; camYaw = q.yaw; camPos = [veh.p[0] - Math.sin(q.yaw) * 6, veh.p[1] + 2, veh.p[2] - Math.cos(q.yaw) * 6]; camTgt = veh.p.slice(); CamMLC.reset();
     }
-    Sound.start(); Sound.setOn(cfg.sound); mode = 'play'; show('menu', false); show('hud', true); if (isTouch) show('touch', true); Input.edge = {}; if (window.__trafficErr && cfg.traffic !== 'off') setTimeout(() => toast('Tráfego indisponível: ' + window.__trafficErr, 6000), 800);
+    Sound.start(); Sound.setOn(cfg.sound); mode = 'play'; show('p-opts', false); show('menu', false); show('hud', true); if (isTouch) show('touch', true); Input.edge = {}; if (window.__trafficErr && cfg.traffic !== 'off') setTimeout(() => toast('Tráfego indisponível: ' + window.__trafficErr, 6000), 800);
     toast(isTouch ? 'Arraste a faixa para esterçar' : 'WASD ou setas · Espaço: freio de mão · C: câmera · G: câmbio auto/manual · R: desvirar', 4200); $('hint').classList.add('show'); setTimeout(() => $('hint').classList.remove('show'), 14000);
     try { if (isTouch && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
   }
@@ -483,8 +483,8 @@
     if (mapFrom === 'play' && mode === 'pause') { mode = 'play'; last = performance.now(); }
   }
   function setPause(p) {
-    if (mode === 'play' && p) { mode = 'pause'; show('menu', true); show('p-start', false); show('p-pause', true); Sound.update({ rpm: 900, throttle: 0, skidAmt: 0, speed: 0, onGround: 0 }, true); }
-    else if (mode === 'pause' && !p) { mode = 'play'; show('menu', false); last = performance.now(); }
+    if (mode === 'play' && p) { mode = 'pause'; Input.edge = {}; show('menu', true); show('p-start', false); show('p-opts', false); show('p-pause', true); Sound.update({ rpm: 900, throttle: 0, skidAmt: 0, speed: 0, onGround: 0 }, true); }
+    else if (mode === 'pause' && !p) { mode = 'play'; show('menu', false); show('p-pause', false); show('p-opts', false); Input.edge = {}; last = performance.now(); }
   }
   $('start').addEventListener('click', startGame); $('resume').addEventListener('click', () => setPause(false)); $('b-pause').addEventListener('click', () => setPause(true));
   document.addEventListener('visibilitychange', () => { if (document.hidden && !mapOpen) setPause(true); });
@@ -527,6 +527,7 @@
     if (mode === 'menu') { if (Input.take('padA') || Input.take('pause')) { if (!$('start').disabled) startGame(); } }
     else if (Input.take('pause')) { if (mapOpen) closeMap(); else setPause(mode === 'play'); }
     if (Input.take('map')) { if (mapOpen) closeMap(); else if (mode === 'play') openMap(); }
+    if (mode !== 'play') { for (const k of ['cam', 'reset', 'respawn', 'trans', 'repair', 'mmzoom', 'shUp', 'shDn']) Input.take(k); } // comandos de menu nao vazam para o jogo
     if (mode === 'play' && city && city.track && veh && (veh.p[1] < city.track.minY - 40 || veh.inWater > 3.5)) { veh.respawn(true); toast('De volta à pista', 1600); }
     if (mode === 'play') {
       if (Input.take('cam')) { camMode = (camMode + 1) % CAMS.length; if (camMode < 2) { cfg.camStyle = camMode === 0 ? 'mlc' : 'simple'; save(); } sync(); toast('Câmera: ' + CAMS[camMode].n, 1100); }

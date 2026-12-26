@@ -4,7 +4,7 @@
   const $ = (id) => document.getElementById(id), pz = $('p-pause'); if (!pz) return;
   const TABS = ['pausa', 'carro', 'pistas', 'opcoes', 'controles'], SUSP = { sport: 'Esportiva', super: 'Superesportiva', muscle: 'Muscle car', gt: 'Grand Tourer', rally: 'Rally', suv: 'SUV', offroad: 'Off-road' };
   let cur = 'pausa';
-  const open = () => !pz.hidden;
+  const open = () => !pz.hidden && !(typeof Garage !== 'undefined' && Garage.isOpen) && !(window.__game && window.__game.mapOpen);
   function setTab(name, focus) {
     if (!TABS.includes(name)) return; cur = name;
     for (const b of pz.querySelectorAll('.pz-tab')) { const on = b.dataset.tab === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }
@@ -24,8 +24,7 @@
   }
   if ($('pz-maps')) $('pz-maps').addEventListener('click', async (e) => { const b = e.target.closest('.pz-map'); if (!b || b.classList.contains('on')) return; const g = window.__game; if (!g) return; b.classList.add('busy'); const ok = await g.setMap(b.dataset.id); if (ok !== false) { const r = $('resume'); if (r) r.click(); } else fillMaps(); });
   function header() { const i = typeof window.__carInfo === 'function' ? window.__carInfo() : null, el = $('pz-car'); if (el) el.innerHTML = i ? '<span>' + (i.brand || '') + '</span><b>' + (i.name || '') + '</b>' : ''; }
-  const fsb = $('fs-btn'); if (fsb) fsb.addEventListener('click', () => { const f = $('fs-float'); if (f) f.click(); });
-  pz.addEventListener('click', (e) => { const t = e.target.closest('.pz-tab'); if (t) setTab(t.dataset.tab); });
+    pz.addEventListener('click', (e) => { const t = e.target.closest('.pz-tab'); if (t) setTab(t.dataset.tab); });
   const step = (d) => setTab(TABS[(TABS.indexOf(cur) + d + TABS.length) % TABS.length], true);
   addEventListener('keydown', (e) => { if (!open() || !e.isTrusted || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === 'KeyQ') { e.stopImmediatePropagation(); step(-1); } else if (e.code === 'KeyE') { e.stopImmediatePropagation(); step(1); } }, true);
   const prev = {}; (function loop() { requestAnimationFrame(loop); let g = null; try { for (const p of (navigator.getGamepads ? navigator.getGamepads() : [])) if (p && p.connected) { g = p; break; } } catch (e) {} if (!g) return;
